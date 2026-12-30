@@ -100,7 +100,7 @@
     const F02 = (c, over = '') => { const f = T.db.factories[me(c).factory], wait = get.links(f.id, 'PENDING'), ps = get.links(f.id, 'CONNECTED', 'P'), ds = get.links(f.id, 'CONNECTED', 'D'); const title = l => { const u = get.user(l.user); return u.partner ? T.db.partners[u.partner].name : u.name; };
         return page(root('파트너'), `<section class="code"><p>${e(f.name)} 초대 코드</p><p class="code__value">${f.code}</p><div class="code__actions">${btn(icon('share', 'small') + '코드 보내기', on('share', f.code), 'btn--grow btn--small')}${btn(icon('refresh', 'small') + '재발급', to('F-02-1'), 'btn--grow btn--small')}</div></section>` +
             (wait.length ? panel('승인 대기', wait.map(l => row(title(l), `${get.user(l.user).role === 'D' ? '배송자' : '업체'}, ${get.user(l.user).phone}`, btn('거절', on('answer', l.id, ''), 'btn--small') + btn('승인', on('answer', l.id, 'Y'), 'btn--small btn--primary'))).join(''), chip(`${wait.length}명`, 'action')) : '') +
-            panel('거래처', ps.map(l => { const none = !Object.keys(l.prices || {}).length; return row(title(l), none ? '단가 미입력' : `이번 달 승인 ${get.bill(f.id, get.user(l.user).partner, 12).count}건`, none ? chip('단가 필요', 'action') : more(), to('F-02-2', l.id)); }).join('') || '<p class="u-muted">연결된 거래처가 없습니다</p>') +
+            panel('거래처', ps.map(l => { const none = !Object.keys(l.prices || {}).length; return row(title(l), none ? '단가 미입력' : `이번 달 승인 ${get.bill(f.id, get.user(l.user).partner, T.NOW).count}건`, none ? chip('단가 필요', 'action') : more(), to('F-02-2', l.id)); }).join('') || '<p class="u-muted">연결된 거래처가 없습니다</p>') +
             panel('배송기사', ds.map(l => row(title(l), `남은 일감 ${get.jobs(l.user).filter(o => o.factory === f.id).length}곳`, more(), to('F-02-2', l.id))).join('') || '<p class="u-muted">연결된 기사가 없습니다</p>'), tabs('F', 'F-02'), over); };
     V['F-02'] = c => F02(c);
     V['F-02-1'] = c => F02(c, sheet(`<h3 class="sheet__title">새 초대 코드를 만들까요?</h3><p>지금 코드 ${T.db.factories[me(c).factory].code}은 바로 쓸 수 없게 됩니다. 이미 연결된 파트너는 그대로 유지됩니다.</p><div class="sheet__actions">${btn('취소', on('back'), 'btn--grow')}${btn('재발급하기', on('reissue'), 'btn--primary btn--grow')}</div>`));
@@ -131,13 +131,27 @@
         const canMove = ['PICKUP_ASSIGNED', 'DELIVERY_ASSIGNED', 'DELIVERING'].includes(o.status);
         return page(top(c, urgent ? '긴급 이슈' : '이의 처리'), head + (urgent ? panel(partner(o).name, row(o.id, LABEL[o.status]) + (canMove ? btn('기사 다시 지정', to('F-03-1', o.id), 'btn--block') : '')) : panel('배송 수량', Object.keys(o.pick).map(k => `<div class="row"><div class="row__text"><p class="row__name">${get.item(k).name}</p><p class="row__sub">수거 ${o.pick[k]}</p></div>${count(c, 'q.' + k)}</div>`).join(''))) + input(c, 'answer', '처리 내용', { area: true, hint: urgent ? '기사에게 전할 내용' : '업체에 전할 내용' }),
             foot(btn(icon('phone', 'small') + '전화', on('phone', u.phone)) + btn(urgent ? '처리 완료' : '다시 검수 요청', on('resolve', i.id), 'btn--primary btn--grow'))); };
-    INIT['F-05'] = () => ({ month: 12 });
-    V['F-05'] = c => { const f = me(c).factory, m = Number(c.f.month), list = get.links(f, 'CONNECTED', 'P').map(l => ({ id: get.user(l.user).partner, b: get.bill(f, get.user(l.user).partner, m) })), wait = T.db.orders.filter(o => o.factory === f && GROUP.check.includes(o.status)).length;
-        return page(root('정산'), segment(c, 'month', [[11, '11월'], [12, '12월']]) + `<section class="page-today"><p>${m}월 ${list.some(x => x.b.count && !x.b.issued) ? '청구 예정' : '청구'}</p><p class="page-today__num">${won(list.reduce((a, x) => a + x.b.total, 0))}</p></section>` +
-            panel('업체별 금액', list.map(x => row(T.db.partners[x.id].name, x.b.issued ? `${x.b.issued} 발행` : `승인 ${x.b.count}건`, val(won(x.b.total)), to('F-05-1', `${m}:${x.id}`))).join('') || '<p class="u-muted">연결된 거래처가 없습니다</p>') + (m === 12 && wait ? notice(`검수가 끝나지 않은 ${wait}건은 금액에 들어가지 않았습니다.`, '', 'clock') : ''), tabs('F', 'F-05')); };
+    /* 정산 기간: 연도를 넘기고, 월별이면 달을 고른다. c.f = { year, month: '2026-12', by: 'month' | 'year' } */
+    const ym = k => `${k.slice(0, 4)}년 ${Number(k.slice(5))}월`, mon = k => `${Number(k.slice(5))}월`;
+    const period = k => ({ year: Number(k.slice(0, 4)), month: k, by: 'month' });
+    const picker = c => { const years = get.years(), has = get.months(c.f.year), y = c.f.year, arrow = (n, i, label) => `<button type="button" class="period__arrow" aria-label="${label}"${years.includes(y + n) ? '' : ' disabled'}${on('year', y + n)}>${icon(i)}</button>`;
+        const grid = Array.from({ length: 12 }, (x, i) => { const k = `${y}-${String(i + 1).padStart(2, '0')}`; return `<button type="button" class="period__month${k === c.f.month ? ' is-selected' : ''}" aria-pressed="${k === c.f.month}"${has.includes(k) ? '' : ' disabled'}${on('month', k)}>${i + 1}월</button>`; }).join('');
+        return segment(c, 'by', [['month', '월별'], ['year', '연도별']]) + `<div class="period"><div class="period__year">${arrow(-1, 'chevron', '이전 연도')}<p class="period__name">${y}년</p>${arrow(1, 'next', '다음 연도')}</div>${c.f.by === 'month' ? `<div class="period__grid">${grid}</div>` : ''}</div>`; };
+    const amount = (label, n, sub) => `<section class="page-today"><p>${label}</p><p class="page-today__num">${won(n)}</p>${sub ? `<p>${sub}</p>` : ''}</section>`;
+    const sumOf = list => list.reduce((n, b) => n + b.total, 0);
+    INIT['F-05'] = () => period(T.NOW);
+    V['F-05'] = c => { const f = me(c).factory, k = c.f.month, ps = get.links(f, 'CONNECTED', 'P').map(l => get.user(l.user).partner), wait = T.db.orders.filter(o => o.factory === f && GROUP.check.includes(o.status)).length;
+        const none = '<p class="u-muted">연결된 거래처가 없습니다</p>';
+        if (c.f.by === 'year') { const rows = get.months(c.f.year).map(m => ({ m, bills: ps.map(p => get.bill(f, p, m)) })), open = rows.some(r => r.bills.some(b => b.count && !b.issued));
+            return page(root('정산'), picker(c) + amount(`${c.f.year}년 ${open ? '합계(청구 예정 포함)' : '청구 합계'}`, rows.reduce((n, r) => n + sumOf(r.bills), 0)) +
+                panel('월별 금액', rows.slice().reverse().map(r => row(mon(r.m), r.bills.some(b => b.count && !b.issued) ? '발행 전' : `${r.bills.filter(b => b.issued).length}곳 발행`, val(won(sumOf(r.bills))), on('month', r.m))).join('')) +
+                panel('업체별 합계', ps.map(p => row(T.db.partners[p].name, '', val(won(rows.reduce((n, r) => n + get.bill(f, p, r.m).total, 0))))).join('') || none), tabs('F', 'F-05')); }
+        const list = ps.map(p => ({ p, b: get.bill(f, p, k) }));
+        return page(root('정산'), picker(c) + amount(`${ym(k)} ${list.some(x => x.b.count && !x.b.issued) ? '청구 예정' : '청구'}`, sumOf(list.map(x => x.b))) +
+            panel('업체별 금액', list.map(x => row(T.db.partners[x.p].name, x.b.issued ? `${x.b.issued} 발행` : `승인 ${x.b.count}건`, val(won(x.b.total)), to('F-05-1', `${k}:${x.p}`))).join('') || none) + (k === T.NOW && wait ? notice(`검수가 끝나지 않은 ${wait}건은 금액에 들어가지 않았습니다.`, '', 'clock') : ''), tabs('F', 'F-05')); };
     const lines = b => table(['품목', '수량', '단가', '금액'], b.lines.map(l => [l.item.name, num(l.qty), num(l.price), num(l.amount)]), ['합계', won(b.total)]);
-    V['F-05-1'] = c => { const [m, p] = c.p.split(':'), b = get.bill(me(c).factory, p, Number(m)), can = !b.issued && (m !== '12' || T.db.closed) && b.count;
-        return page(top(c, `${m}월 정산 명세서`), panel(T.db.partners[p].name, (b.lines.length ? lines(b) : '<p class="u-muted">승인된 주문이 없습니다</p>') + `<p class="u-small u-muted">승인 ${b.count}건, 부가세 별도</p>`, b.issued ? chip('발행함', 'done') : '') + (b.issued ? notice(`${b.issued}에 발행했습니다. 금액은 바뀌지 않습니다.`, 'done', 'check') : can ? '' : notice('12월이 끝난 뒤, 1월 1일부터 발행할 수 있습니다.', '', 'clock')), b.issued ? '' : foot(btn('정산서 발행', on('issueBill', m, p), `btn--block ${can ? 'btn--primary' : 'is-disabled'}`))); };
+    V['F-05-1'] = c => { const [m, p] = c.p.split(':'), b = get.bill(me(c).factory, p, m), can = !b.issued && (m !== T.NOW || T.db.closed) && b.count;
+        return page(top(c, `${ym(m)} 명세서`), panel(T.db.partners[p].name, (b.lines.length ? lines(b) : '<p class="u-muted">승인된 주문이 없습니다</p>') + `<p class="u-small u-muted">승인 ${b.count}건, 부가세 별도</p>`, b.issued ? chip('발행함', 'done') : '') + (b.issued ? notice(`${b.issued}에 발행했습니다. 금액은 바뀌지 않습니다.`, 'done', 'check') : can || !b.count ? '' : notice('12월이 끝난 뒤, 1월 1일부터 발행할 수 있습니다.', '', 'clock')), b.issued ? '' : foot(btn('정산서 발행', on('issueBill', m, p), `btn--block ${can ? 'btn--primary' : 'is-disabled'}`))); };
 
     /* 배송자 */
     INIT['D-01'] = () => ({ tab: 'left', factory: 'all' });
@@ -195,9 +209,12 @@
     V['P-03'] = c => P03(c);
     INIT['P-03-1'] = () => ({ kind: 'QTY', content: '' });
     V['P-03-1'] = c => get.order(c.p).status === 'DELIVERED' ? P03(c, sheet(`<h3 class="sheet__title">어떤 문제가 있나요?</h3>${segment(c, 'kind', Object.entries(KIND))}${input(c, 'content', '내용', { area: true, hint: '예: 수건이 4장 부족합니다' })}<div class="sheet__actions">${btn('취소', on('back'), 'btn--grow')}${btn('공장에 보내기', on('dispute', c.p), 'btn--primary btn--grow')}</div>`)) : P03(c);
-    INIT['P-04'] = c => ({ month: c.p || 11 });
-    V['P-04'] = c => { const p = me(c).partner, m = Number(c.f.month), bills = get.myLinks(c.uid, 'CONNECTED').map(l => ({ f: T.db.factories[l.factory], b: get.bill(l.factory, p, m) })).filter(x => x.b.issued);
-        return page(root('정산서'), segment(c, 'month', [[11, '11월'], [12, '12월']]) + (bills.map(x => `<section class="page-today"><p>${e(x.f.name)} ${m}월 청구 금액</p><p class="page-today__num">${won(x.b.total)}</p></section>` + panel('품목별 내역', lines(x.b) + `<p class="u-small u-muted">${x.b.issued} 발행, 부가세 별도</p>`)).join('') || empty('아직 발행된 정산서가 없습니다', '공장이 발행하면 알림으로 알려 드립니다.')), tabs('P', 'P-04')); };
+    INIT['P-04'] = c => period(c.p || '2026-11');
+    V['P-04'] = c => { const p = me(c).partner, fs = get.myLinks(c.uid, 'CONNECTED').map(l => l.factory), of = m => fs.map(f => ({ f: T.db.factories[f], b: get.bill(f, p, m) })).filter(x => x.b.issued), k = c.f.month;
+        if (c.f.by === 'year') { const rows = get.months(c.f.year).map(m => ({ m, bills: of(m).map(x => x.b) })).filter(r => r.bills.length), items = {};
+            rows.forEach(r => r.bills.forEach(b => b.lines.forEach(l => { const i = items[l.item.id] = items[l.item.id] || { name: l.item.name, qty: 0, amount: 0 }; i.qty += l.qty; i.amount += l.amount; }))); const all = rows.reduce((n, r) => n + sumOf(r.bills), 0);
+            return page(root('정산서'), picker(c) + (rows.length ? amount(`${c.f.year}년 청구 합계`, all, `정산서 ${rows.length}개월`) + panel('월별 금액', rows.slice().reverse().map(r => row(mon(r.m), `${r.bills[0].issued} 발행`, val(won(sumOf(r.bills))), on('month', r.m))).join('')) + panel('품목별 합계', table(['품목', '수량', '금액'], Object.values(items).map(i => [i.name, num(i.qty), num(i.amount)]), ['합계', won(all)])) : empty(`${c.f.year}년 정산서가 없습니다`, '공장이 발행하면 알림으로 알려 드립니다.')), tabs('P', 'P-04')); }
+        return page(root('정산서'), picker(c) + (of(k).map(x => amount(`${e(x.f.name)} ${ym(k)} 청구 금액`, x.b.total) + panel('품목별 내역', lines(x.b) + `<p class="u-small u-muted">${x.b.issued} 발행, 부가세 별도</p>`)).join('') || empty(`${ym(k)} 정산서가 아직 없습니다`, '공장이 발행하면 알림으로 알려 드립니다.')), tabs('P', 'P-04')); };
 
     /* ───── 버튼 동작. s = 휴대폰 { go, tab, back, toast } ───── */
     const done = (s, r, text, next) => { if (r && r.fail) return s.toast(r.fail, true); if (text) s.toast(text); if (next) next(r); };
@@ -227,7 +244,9 @@
         assign: s => done(s, T.call('assign', s.p, s.f.driver, Math.max(1, Number(s.f.visit) || 1)), '기사를 지정했습니다', () => s.back()),
         ready: (s, id) => done(s, T.call('ready', id), '세탁 완료로 바꿨습니다. 배송 기사를 지정하세요'),
         resolve: (s, id) => done(s, T.call('resolve', id, read(s.f), s.f.answer), get.issue(id).type === 'URGENT' ? '처리했습니다' : '업체에 다시 검수를 요청했습니다', () => s.tab('F-01')),
-        issueBill: (s, m, p) => done(s, T.call('issueBill', get.user(s.uid).factory, p, Number(m)), '정산서를 발행했습니다'),
+        issueBill: (s, m, p) => done(s, T.call('issueBill', get.user(s.uid).factory, p, m), '정산서를 발행했습니다'),
+        year: (s, y) => { const ks = get.months(y), same = `${y}-${s.f.month.slice(5)}`; s.f.year = Number(y); s.f.month = ks.includes(same) ? same : ks[ks.length - 1]; s.draw(); },
+        month: (s, k) => { Object.assign(s.f, period(k)); s.draw(); },
         gps: (s, v) => { s.f.gps = v; if (v !== 'ask') s.gps = v; s.draw(); },
         navStart: s => { const begin = () => { Object.assign(s.f, { nav: 'Y', wide: '', t: 0 }); s.draw(); }; return get.order(s.p).status === 'DELIVERY_ASSIGNED' ? done(s, T.call('depart', s.p), '배송을 출발했습니다', begin) : begin(); },
         navStop: s => { Object.assign(s.f, { nav: '', wide: '', t: 0 }); s.draw(); },

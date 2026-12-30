@@ -127,10 +127,11 @@ window.SPEC = {
                 ['POST /api/issues/{id}/close', '{ answer } → true']],
             moves: [['기사 다시 지정', 'F-03-1'], ['다시 검수 요청', 'F-01'], ['뒤로', 'F-01']] },
         { id: 'F-05', group: 'factory', name: '업체별 정산', path: '/factory/settlements',
-            features: ['월을 골라 업체별 청구 금액을 본다', '정산서를 발행한다'],
-            rules: ['승인된 주문만 합산한다', '검수 대기와 이의 중인 주문은 건수로 따로 알려 준다', '달이 끝난 뒤에 발행할 수 있고, 발행하면 금액이 고정된다'],
+            features: ['연도와 월을 골라 업체별 청구 금액을 본다', '연도별로 바꾸면 한 해 합계, 월별 금액, 업체별 합계를 본다', '정산서를 발행한다'],
+            rules: ['승인된 주문만 합산한다', '검수 대기와 이의 중인 주문은 건수로 따로 알려 준다', '달이 끝난 뒤에 발행할 수 있고, 발행하면 금액이 고정된다. 나중에 단가를 바꿔도 지난 정산서는 그대로다', '자료가 없는 연도와 월은 누를 수 없다'],
             api: [
-                ['GET /api/settlements', '?month=2026-12 → { totalAmount, data: [{ settlementId, partnerName, orderCount, amount, status }] }']],
+                ['GET /api/settlements', '?month=2026-12 → { totalAmount, data: [{ settlementId, partnerName, orderCount, amount, status }] }'],
+                ['GET /api/settlements/yearly', '?year=2026 → { totalAmount, months: [{ month, amount, status }], partners: [{ partnerName, amount }] }']],
             moves: [['업체', 'F-05-1']] },
         { id: 'F-05-1', group: 'factory', name: '정산 명세서', path: '/factory/settlements/:id',
             features: ['품목별 수량, 단가, 금액을 확인하고 발행한다'],
@@ -206,11 +207,12 @@ window.SPEC = {
             api: [
                 ['POST /api/orders/{id}/dispute', '{ type: "QTY" | "DAMAGE" | "STAIN" | "ETC", content } → { issueId }']],
             moves: [['공장에 보내기', 'P-01'], ['취소', 'P-03']] },
-        { id: 'P-04', group: 'partner', name: '월별 정산서', path: '/partner/settlements',
-            features: ['공장이 발행한 월별 청구 내역을 본다', '품목별 수량과 단가를 확인한다'],
-            rules: ['발행된 정산서만 보인다', '최근 12개월', '발행 전이면 "아직 발행된 정산서가 없습니다"'],
+        { id: 'P-04', group: 'partner', name: '정산서(월별, 연도별)', path: '/partner/settlements',
+            features: ['연도와 월을 골라 공장이 발행한 청구 내역을 본다', '연도별로 바꾸면 한 해 합계, 월별 금액, 품목별 합계를 본다', '품목별 수량과 단가를 확인한다'],
+            rules: ['발행된 정산서만 보인다', '연결한 첫 달부터 지금까지 모두 볼 수 있다', '발행 전인 달은 "정산서가 아직 없습니다"를 보여 준다'],
             api: [
                 ['GET /api/settlements', '?month=2026-11 → { data: [{ settlementId, factoryName, amount, issuedDttm }] }'],
+                ['GET /api/settlements/yearly', '?year=2026 → { totalAmount, months: [{ month, amount, issuedDttm }], items: [{ itemName, qty, amount }] }'],
                 ['GET /api/settlements/{id}', '→ { items: [{ itemName, qty, price, amount }], totalAmount }']],
             moves: [] }
     ]

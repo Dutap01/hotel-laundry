@@ -6,11 +6,20 @@
     const STAGE = { REQUESTED: [0, 0], PICKUP_ASSIGNED: [0, 0], WASHING: [1, 1], READY: [2, 2], DELIVERY_ASSIGNED: [2, 2], DELIVERING: [2, 2], DELIVERED: [3, 3], DISPUTED: [3, 3], APPROVED: [4], CANCELED: [0] };
     const CAUSE = { VEHICLE: '차량 고장', CLOSED: '업체 휴무', DELAY: '도착 지연', ETC: '기타' };
     const KIND = { QTY: '수량', DAMAGE: '파손', STAIN: '오염', OTHER: '기타' };
+    const NOW = '2026-12';
     const SIGN = 'M60 58c14-34 26-36 24-8s14 12 24-6 14 24 26 4 16-20 20 0 26 4 40-10M70 72c50-8 100-8 150-4';
 
     const seed = () => {
         const order = (id, factory, partner, status, req, more) => ({ id, factory, partner, status, req, pick: {}, del: {}, soil: '보통', memo: '', pickPhotos: [], delPhotos: [], history: [], ...more });
         const std = { sheet: 900, towel: 350, robe: 1200 };
+        /* 2025년 10월부터 지난달까지는 11월 실적에 달마다 비율을 곱해 만든다 */
+        const nov = { maru: { count: 38, qty: { sheet: 2100, towel: 3800, robe: 550 } }, stay: { count: 16, qty: { sheet: 900, towel: 1900, robe: 80 } }, sea: { count: 28, qty: { sheet: 1650, towel: 3200, robe: 180 } } };
+        const past = { '2026-12': { maru: { count: 41, qty: { sheet: 2240, towel: 3900, robe: 580 } }, stay: { count: 18, qty: { sheet: 1100, towel: 2300, robe: 100 } }, sea: { count: 31, qty: { sheet: 1800, towel: 3500, robe: 200 } } } }, issued = {};
+        [0.8, 0.85, 1.1, 0.75, 0.7, 0.8, 0.9, 1.05, 0.95, 1.15, 1.2, 0.95, 1.1, 1].forEach((rate, i) => {
+            const y = 2025 + Math.floor((9 + i) / 12), m = (9 + i) % 12 + 1, key = `${y}-${String(m).padStart(2, '0')}`, date = `${m === 12 ? y + 1 : y}.${String(m % 12 + 1).padStart(2, '0')}.01`;
+            past[key] = Object.fromEntries(Object.entries(nov).map(([p, v]) => [p, { count: Math.round(v.count * rate), qty: Object.fromEntries(Object.entries(v.qty).map(([k, n]) => [k, Math.round(n * rate / 10) * 10])) }]));
+            Object.entries(past[key]).forEach(([p, v]) => { issued[`${key}:hb:${p}`] = { date, ...v, prices: { ...std } }; });
+        });
         return {
             clock: 14 * 60 + 33, closed: false, seq: 8, uidSeq: 10, touched: null,
             factories: { hb: { id: 'hb', name: '한빛세탁', code: 'HB7K2M' }, sr: { id: 'sr', name: '새롬린넨', code: 'SR4N8P' } },
@@ -33,12 +42,12 @@
                 u9: { id: 'u9', role: 'P', name: '서다온', phone: '010-0000-3099', pw: 'test1234', partner: 'dam', push: true }
             },
             links: [
-                { id: 'l1', factory: 'hb', user: 'u2', status: 'CONNECTED', date: '2026.11.02', prices: { ...std } },
-                { id: 'l2', factory: 'hb', user: 'u6', status: 'CONNECTED', date: '2026.11.05', prices: { ...std } },
-                { id: 'l3', factory: 'hb', user: 'u7', status: 'CONNECTED', date: '2026.11.05', prices: { ...std } },
+                { id: 'l1', factory: 'hb', user: 'u2', status: 'CONNECTED', date: '2025.09.22', prices: { ...std } },
+                { id: 'l2', factory: 'hb', user: 'u6', status: 'CONNECTED', date: '2025.09.24', prices: { ...std } },
+                { id: 'l3', factory: 'hb', user: 'u7', status: 'CONNECTED', date: '2025.09.24', prices: { ...std } },
                 { id: 'l4', factory: 'hb', user: 'u8', status: 'CONNECTED', date: '2026.12.29', prices: {} },
-                { id: 'l5', factory: 'hb', user: 'u3', status: 'CONNECTED', date: '2026.11.02' },
-                { id: 'l6', factory: 'hb', user: 'u4', status: 'CONNECTED', date: '2026.11.10' },
+                { id: 'l5', factory: 'hb', user: 'u3', status: 'CONNECTED', date: '2025.09.22' },
+                { id: 'l6', factory: 'hb', user: 'u4', status: 'CONNECTED', date: '2025.10.13' },
                 { id: 'l7', factory: 'hb', user: 'u5', status: 'PENDING', date: '2026.12.30' },
                 { id: 'l8', factory: 'sr', user: 'u3', status: 'CONNECTED', date: '2026.12.10' },
                 { id: 'l9', factory: 'sr', user: 'u9', status: 'CONNECTED', date: '2026.12.10', prices: { ...std } }
@@ -57,15 +66,11 @@
             ],
             issues: [{ id: 'i1', type: 'DISPUTE', order: '1229-01', kind: 'QTY', content: '수건이 4장 부족합니다. 다시 확인해 주세요.', by: 'u2', time: '14:05', open: true }],
             /* 이미 승인된 지난 주문의 합계. 여기에 지금 승인하는 주문이 더해진다 */
-            base: {
-                11: { maru: { count: 38, qty: { sheet: 2100, towel: 3800, robe: 550 } }, stay: { count: 16, qty: { sheet: 900, towel: 1900, robe: 80 } }, sea: { count: 28, qty: { sheet: 1650, towel: 3200, robe: 180 } } },
-                12: { maru: { count: 41, qty: { sheet: 2240, towel: 3900, robe: 580 } }, stay: { count: 18, qty: { sheet: 1100, towel: 2300, robe: 100 } }, sea: { count: 31, qty: { sheet: 1800, towel: 3500, robe: 200 } } }
-            },
-            issued: { '11:hb:maru': '12월 1일', '11:hb:stay': '12월 1일', '11:hb:sea': '12월 1일' },
+            base: past, issued,
             pushes: [
                 { user: 'u2', title: '배송 검수가 필요합니다', body: '한빛세탁이 세탁물을 배송했습니다. 사진과 수량을 확인하세요.', time: '14:32', go: ['P-03', '1230-03'] },
                 { user: 'u2', title: '배송을 출발했습니다', body: '이하람 기사가 호텔 마루로 가고 있습니다.', time: '13:50', go: ['P-01'] },
-                { user: 'u2', title: '11월 정산서가 도착했습니다', body: '한빛세탁이 정산서를 발행했습니다.', time: '12월 1일', go: ['P-04'] }
+                { user: 'u2', title: '11월 정산서가 도착했습니다', body: '한빛세탁이 정산서를 발행했습니다.', time: '12월 1일', go: ['P-04', '2026-11'] }
             ]
         };
     };
@@ -88,14 +93,17 @@
         doneJobs: uid => db.orders.filter(o => (o.pickDriver === uid && sum(o.pick)) || (o.delDriver === uid && sum(o.del))),
         issue: id => db.issues.find(i => i.id === id),
         openIssues: factory => db.issues.filter(i => i.open && get.order(i.order).factory === factory).sort((a, b) => (a.type === 'URGENT' ? 0 : 1) - (b.type === 'URGENT' ? 0 : 1)),
+        /* month 는 '2026-12' 꼴. 발행한 정산서는 발행할 때의 수량과 단가를 그대로 쓴다 */
         bill: (factory, partner, month) => {
-            const base = (factory === 'hb' && db.base[month] && db.base[month][partner]) || { count: 0, qty: {} };
+            const done = db.issued[`${month}:${factory}:${partner}`], base = done || (factory === 'hb' && db.base[month] && db.base[month][partner]) || { count: 0, qty: {} };
             const qty = { ...base.qty }; let count = base.count;
-            if (month === 12) db.orders.filter(o => o.factory === factory && o.partner === partner && o.status === 'APPROVED').forEach(o => { count += 1; Object.entries(o.del).forEach(([k, n]) => { qty[k] = (qty[k] || 0) + n; }); });
-            const link = db.links.find(l => l.factory === factory && db.users[l.user].partner === partner);
-            const lines = Object.entries(qty).filter(([, n]) => n).map(([k, n]) => { const price = (link && link.prices && link.prices[k]) || 0; return { item: get.item(k), qty: n, price, amount: n * price }; });
-            return { count, lines, total: lines.reduce((a, l) => a + l.amount, 0), issued: db.issued[`${month}:${factory}:${partner}`] };
-        }
+            if (!done && month === NOW) db.orders.filter(o => o.factory === factory && o.partner === partner && o.status === 'APPROVED').forEach(o => { count += 1; Object.entries(o.del).forEach(([k, n]) => { qty[k] = (qty[k] || 0) + n; }); });
+            const link = db.links.find(l => l.factory === factory && db.users[l.user].partner === partner), prices = done ? done.prices : (link && link.prices) || {};
+            const lines = Object.entries(qty).filter(([, n]) => n).map(([k, n]) => ({ item: get.item(k), qty: n, price: prices[k] || 0, amount: n * (prices[k] || 0) }));
+            return { month, count, qty, prices, lines, total: lines.reduce((a, l) => a + l.amount, 0), issued: done && done.date };
+        },
+        months: year => Object.keys(db.base).filter(k => k.startsWith(year + '-')).sort(),
+        years: () => [...new Set(Object.keys(db.base).map(k => Number(k.slice(0, 4))))].sort()
     };
 
     const push = (uid, title, body, go, urgent) => { const u = db.users[uid]; if (!u || (!u.push && !urgent)) return; const p = { user: uid, title, body, time: time(), go }; db.pushes.unshift(p); pushed(p); };
@@ -171,7 +179,11 @@
             if (cause === 'ETC' && !content.trim()) return { fail: '무슨 일인지 적어 주세요' }; const o = get.order(id), u = db.users[uid]; const i = { id: 'i' + (db.issues.length + 1), type: 'URGENT', order: id, kind: cause, content, by: uid, time: time(), open: true };
             db.issues.push(i); log(o, `${u.name} 긴급 이슈: ${CAUSE[cause]}`); pushFactory(o.factory, `긴급: ${CAUSE[cause]}`, `${u.name} 기사, ${db.partners[o.partner].name}${content ? '. ' + content : ''}`, ['F-04-1', i.id], true); return i;
         },
-        issueBill: (factory, partner, month) => { if (month === 12 && !db.closed) return { fail: '12월이 끝난 뒤에 발행할 수 있습니다' }; db.issued[`${month}:${factory}:${partner}`] = '1월 1일'; push(get.contact(partner).id, `${month}월 정산서가 도착했습니다`, `${db.factories[factory].name}이 정산서를 발행했습니다.`, ['P-04', String(month)]); return true; },
+        issueBill: (factory, partner, month) => {
+            if (month === NOW && !db.closed) return { fail: '12월이 끝난 뒤에 발행할 수 있습니다' };
+            const b = get.bill(factory, partner, month); db.issued[`${month}:${factory}:${partner}`] = { date: '2027.01.01', count: b.count, qty: { ...b.qty }, prices: { ...b.prices } };
+            push(get.contact(partner).id, `${Number(month.slice(5))}월 정산서가 도착했습니다`, `${db.factories[factory].name}이 정산서를 발행했습니다.`, ['P-04', month]); return true;
+        },
         profile: (uid, patch) => { Object.assign(db.users[uid], patch); return true; },
         leave: uid => { const u = db.users[uid]; if (u.partner && db.orders.some(o => o.partner === u.partner && !['APPROVED', 'CANCELED'].includes(o.status))) return { fail: '진행 중인 주문이 있어 탈퇴할 수 없습니다' }; if (u.role === 'D' && get.jobs(uid).length) return { fail: '남은 일감이 있어 탈퇴할 수 없습니다' }; if (u.role === 'F') return { fail: '연결된 파트너가 있어 탈퇴할 수 없습니다' }; u.pw = null; return true; },
         nextMonth: () => { db.closed = true; return true; }
@@ -179,6 +191,7 @@
     const call = (name, ...a) => { const r = run[name](...a); if (r && r.fail) return r; tick(); changed(); return r; };
 
     window.STORE = {
+        NOW,
         get db() { return db; }, ITEMS, LABEL, STAGE, CAUSE, KIND, get, call, time, sum,
         reset: () => { db = seed(); changed(); }, onChange: f => { changed = f; }, onPush: f => { pushed = f; }
     };

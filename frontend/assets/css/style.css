@@ -197,3 +197,14 @@
     .map-card__bar { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 4.8rem; padding: 0 var(--sp-3); font-weight: 600; }
     .map-card__go { color: var(--color-primary); font-weight: 700; }
 }
+
+/* 기간 고르기: 연도 넘기기 + 열두 달 */
+.period { display: flex; flex-direction: column; gap: var(--sp-2); width: 100%; padding: var(--sp-2); border-radius: var(--radius); background: var(--color-surface);
+    .period__year { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+    .period__arrow { display: flex; align-items: center; justify-content: center; min-width: 4.4rem; min-height: 4.4rem; color: var(--color-primary); }
+    .period__name { font-size: var(--fs-lead); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .period__grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--sp-1); width: 100%; }
+    .period__month { min-height: 4.4rem; border-radius: var(--radius-s); font-size: var(--fs-small); font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+    .is-selected { background: var(--color-primary); color: var(--color-on-primary); }
+    :disabled { color: var(--color-muted); opacity: 0.45; cursor: default; }
+}
