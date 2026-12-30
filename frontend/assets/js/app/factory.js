@@ -27,7 +27,7 @@
         const issues = get.openIssues(f),
             wait = all.filter(todo),
             joins = get.links(f, 'PENDING'),
-            asks = get.joins(get.org(c.uid)),
+            asks = get.asks(c.uid),
             team = get.drivers(f),
             n = issues.length + [wait, joins, asks].filter(x => x.length).length;
         const live = all.filter(o => !['APPROVED', 'CANCELED'].includes(o.status)).reverse();

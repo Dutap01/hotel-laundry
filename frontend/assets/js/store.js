@@ -130,8 +130,26 @@
                 }
             },
             users: {
-                u1: { id: 'u1', role: 'F', name: '윤지호', phone: '010-0000-1000', pw: 'test1234', factory: 'hb', push: true },
-                u2: { id: 'u2', role: 'P', name: '최서윤', phone: '010-0000-3021', pw: 'test1234', partner: 'maru', push: true },
+                u1: {
+                    id: 'u1',
+                    role: 'F',
+                    name: '윤지호',
+                    phone: '010-0000-1000',
+                    pw: 'test1234',
+                    factory: 'hb',
+                    push: true,
+                    admin: true
+                },
+                u2: {
+                    id: 'u2',
+                    role: 'P',
+                    name: '최서윤',
+                    phone: '010-0000-3021',
+                    pw: 'test1234',
+                    partner: 'maru',
+                    push: true,
+                    admin: true
+                },
                 u3: {
                     id: 'u3',
                     role: 'D',
@@ -162,11 +180,56 @@
                     duty: 'OFF',
                     dutyAt: ''
                 },
-                u6: { id: 'u6', role: 'P', name: '한지우', phone: '010-0000-3055', pw: 'test1234', partner: 'stay', push: true },
-                u7: { id: 'u7', role: 'P', name: '오세린', phone: '010-0000-3077', pw: 'test1234', partner: 'sea', push: true },
-                u8: { id: 'u8', role: 'P', name: '문가온', phone: '010-0000-3088', pw: 'test1234', partner: 'may', push: true },
-                u9: { id: 'u9', role: 'P', name: '서다온', phone: '010-0000-3099', pw: 'test1234', partner: 'dam', push: true },
-                u10: { id: 'u10', role: 'F', name: '서지안', phone: '010-0000-1001', pw: 'test1234', factory: 'hb', push: true },
+                u6: {
+                    id: 'u6',
+                    role: 'P',
+                    name: '한지우',
+                    phone: '010-0000-3055',
+                    pw: 'test1234',
+                    partner: 'stay',
+                    push: true,
+                    admin: true
+                },
+                u7: {
+                    id: 'u7',
+                    role: 'P',
+                    name: '오세린',
+                    phone: '010-0000-3077',
+                    pw: 'test1234',
+                    partner: 'sea',
+                    push: true,
+                    admin: true
+                },
+                u8: {
+                    id: 'u8',
+                    role: 'P',
+                    name: '문가온',
+                    phone: '010-0000-3088',
+                    pw: 'test1234',
+                    partner: 'may',
+                    push: true,
+                    admin: true
+                },
+                u9: {
+                    id: 'u9',
+                    role: 'P',
+                    name: '서다온',
+                    phone: '010-0000-3099',
+                    pw: 'test1234',
+                    partner: 'dam',
+                    push: true,
+                    admin: true
+                },
+                u10: {
+                    id: 'u10',
+                    role: 'F',
+                    name: '서지안',
+                    phone: '010-0000-1001',
+                    pw: 'test1234',
+                    factory: 'hb',
+                    push: true,
+                    admin: true
+                },
                 u11: {
                     id: 'u11',
                     role: 'P',
@@ -450,6 +513,8 @@
             Object.values(db.users).filter(
                 u => u.join && u.join.status === 'PENDING' && u.join.kind === org.kind && u.join.id === org.id
             ),
+        /* 관리자가 처리할 가입 요청. 관리자가 아니면 비어 있다 */
+        asks: uid => (db.users[uid].admin ? get.joins(get.org(uid)) : []),
         joinOrg: u => (u.join.kind === 'factory' ? db.factories : db.partners)[u.join.id],
         jobs: uid =>
             db.orders
@@ -588,12 +653,9 @@
     const askJoin = (u, code) => {
         const { kind, org } = staffOrg(code);
         u.join = { kind, id: org.id, status: 'PENDING' };
-        (kind === 'factory' ? pushFactory : pushPartner)(
-            org.id,
-            '직원 가입 요청이 있습니다',
-            `${u.name}님의 요청을 확인하세요.`,
-            ['C-04']
-        );
+        get.staff({ kind, id: org.id })
+            .filter(x => x.admin)
+            .forEach(x => push(x.id, '직원 가입 요청이 있습니다', `${u.name}님의 요청을 확인하세요.`, ['C-04']));
         return u;
     };
     /* 업체 직원이 나가면 그 직원 이름으로 된 공장 연결을 남은 직원에게 넘긴다 */
@@ -609,6 +671,7 @@
 
     /* ───── 동작 ───── */
     /* 모든 동작은 성공하면 값, 실패하면 { fail: '사유' } 를 돌려준다 */
+    const NOT_ADMIN = { fail: '관리자만 할 수 있습니다' };
     const run = {
         /* ── 가입, 로그인 ── */
         login: (phone, pw) => {
@@ -632,10 +695,12 @@
             if (f.role === 'F') {
                 db.factories[id] = { id, name: f.company, code: newCode(6), staffCode: newCode(8) };
                 u.factory = id;
+                u.admin = true;
             }
             if (f.role === 'P') {
                 db.partners[id] = { id, name: f.company, address: f.address, place: '', staffCode: newCode(8) };
                 u.partner = id;
+                u.admin = true;
             }
             db.users[id] = u;
             return u;
@@ -923,6 +988,7 @@
         answerJoin: (by, uid, ok) => {
             const org = get.org(by),
                 u = db.users[uid];
+            if (!db.users[by].admin) return NOT_ADMIN;
             if (!get.joins(org).includes(u)) return { fail: '이미 처리한 요청입니다' };
             u.join.status = ok ? 'DONE' : 'REJECTED';
             if (ok) u[org.kind] = org.id;
@@ -937,13 +1003,31 @@
         removeStaff: (by, uid) => {
             const org = get.org(by),
                 u = db.users[uid];
+            if (!db.users[by].admin) return NOT_ADMIN;
             if (by === uid || u[org.kind] !== org.id) return { fail: '내보낼 수 없는 직원입니다' };
             handOver(u);
             delete u[org.kind];
+            u.admin = false;
             u.join = { kind: org.kind, id: org.id, status: 'REMOVED' };
             return true;
         },
+        /* 관리자는 여러 명일 수 있다. 자기 자신은 바꿀 수 없어 관리자가 한 명은 남는다 */
+        setAdmin: (by, uid, admin) => {
+            const org = get.org(by),
+                u = db.users[uid];
+            if (!db.users[by].admin) return NOT_ADMIN;
+            if (by === uid || u[org.kind] !== org.id) return { fail: '바꿀 수 없는 직원입니다' };
+            u.admin = admin;
+            push(
+                uid,
+                admin ? `${org.name} 관리자가 되었습니다` : `${org.name} 관리자에서 해제되었습니다`,
+                admin ? '직원을 초대하고 승인할 수 있습니다.' : '주문과 정산서는 그대로 볼 수 있습니다.',
+                ['C-04']
+            );
+            return true;
+        },
         reissueStaff: by => {
+            if (!db.users[by].admin) return NOT_ADMIN;
             const org = get.org(by);
             (org.kind === 'factory' ? db.factories : db.partners)[org.id].staffCode = newCode(8);
             return true;
@@ -972,6 +1056,8 @@
             )
                 return { fail: '진행 중인 주문이 있어 탈퇴할 수 없습니다' };
             if (u.role === 'D' && get.jobs(uid).length) return { fail: '남은 일감이 있어 탈퇴할 수 없습니다' };
+            if (org && !alone && u.admin && !get.staff(org).some(x => x.id !== uid && x.admin))
+                return { fail: '다른 직원을 관리자로 지정한 뒤 탈퇴할 수 있습니다' };
             if (alone && u.factory) return { fail: '다른 직원이 없어 탈퇴할 수 없습니다' };
             if (!alone) handOver(u);
             u.pw = null;

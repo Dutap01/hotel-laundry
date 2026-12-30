@@ -85,7 +85,7 @@
                   ])) +
                 (c.f.role !== 'D' && c.f.join
                     ? input(c, 'code', '직원 초대 코드', { code: true, hint: '여덟 자리' }) +
-                      `<p class="u-small u-muted">회사 동료가 보낸 코드입니다. 동료가 승인하면 회사의 주문을 함께 볼 수 있습니다.</p>`
+                      `<p class="u-small u-muted">회사 동료가 보낸 코드입니다. 관리자가 승인하면 회사의 주문을 함께 볼 수 있습니다.</p>`
                     : (c.f.role !== 'D'
                           ? input(c, 'company', '상호', { hint: c.f.role === 'F' ? '예: 맑은세탁' : '예: 호텔 새벽' })
                           : '') + (c.f.role === 'P' ? input(c, 'address', '주소', { hint: '세탁물을 가져갈 곳' }) : '')) +
@@ -162,7 +162,7 @@
                 c,
                 '직원 가입',
                 'clock',
-                `${name} 동료의<br>승인을 기다리고 있습니다`,
+                `${name} 관리자의<br>승인을 기다리고 있습니다`,
                 '승인되면 알림으로 알려 드립니다.',
                 btn('요청 취소', on('cancelJoin'))
             );
@@ -215,7 +215,7 @@
     view['C-03'] = c => {
         const u = me(c),
             org = get.org(u.id),
-            asks = org ? get.joins(org).length : 0;
+            asks = org ? get.asks(u.id).length : 0;
         const links = get.myLinks(u.id).filter(l => l.status !== 'REVOKED');
         return page(
             root('마이'),
@@ -290,77 +290,75 @@
         );
     };
 
-    /* 직원 관리. 공장과 업체가 같은 화면을 쓴다. c.f.ask = 재발급 확인, c.f.out = 내보낼 직원 */
+    /* 직원 관리. 공장과 업체가 같은 화면을 쓴다. 관리자가 아니면 직원 목록만 보인다.
+       c.f.ask = 재발급 확인, c.f.out = 관리할 직원 */
+    const staffInvite = org => `
+        <section class="code">
+            <p>${e(org.name)} 직원 초대 코드</p>
+            <p class="code__value">${staffCode(org.staffCode)}</p>
+            <div class="code__actions">
+                ${btn(icon('share', 'small') + '코드 보내기', on('share', staffCode(org.staffCode), '직원'), 'btn--grow btn--small')}
+                ${btn(icon('refresh', 'small') + '재발급', on('set', 'ask', 'Y'), 'btn--grow btn--small')}
+            </div>
+        </section>
+        ${notice(`우리 직원에게만 보내세요. ${org.kind === 'factory' ? '거래처와 배송자에게는 파트너 화면의 거래 초대 코드를 보냅니다.' : '승인한 직원은 주문과 정산서를 모두 볼 수 있습니다.'}`)}
+    `;
+    const staffAsks = asks =>
+        panel(
+            '승인 대기',
+            asks
+                .map(u =>
+                    row(
+                        u.name,
+                        u.phone,
+                        btn('거절', on('answerJoin', u.id, ''), 'btn--small') +
+                            btn('승인', on('answerJoin', u.id, 'Y'), 'btn--small btn--primary')
+                    )
+                )
+                .join(''),
+            chip(`${asks.length}명`, 'action')
+        );
+    const staffDialog = c => {
+        const cancel = btn('취소', on('closeStaff'), 'btn--grow'),
+            u = c.f.out && get.user(c.f.out);
+        if (c.f.ask)
+            return dialog(
+                '직원 코드를 새로 만들까요?',
+                '<p>지금 코드는 바로 쓸 수 없게 됩니다. 이미 들어온 직원은 그대로입니다.</p>',
+                cancel + btn('재발급하기', on('reissueStaff'), 'btn--primary btn--grow')
+            );
+        if (!u) return '';
+        return dialog(
+            `${e(u.name)}님 관리`,
+            `
+                <p>
+                    ${u.admin ? '관리자입니다. 해제해도 주문과 정산서는 볼 수 있습니다.' : '관리자로 지정하면 직원을 초대하고 승인하고 내보낼 수 있습니다.'}
+                </p>
+                <p class="u-small u-muted">내보내면 회사의 주문과 정산서를 더 볼 수 없습니다. 지난 기록의 이름은 남습니다.</p>
+                ${btn(u.admin ? '관리자 해제' : '관리자로 지정', on('setAdmin', u.id, u.admin ? '' : 'Y'), 'btn--primary btn--block')}
+            `,
+            cancel + btn('내보내기', on('removeStaff', u.id), 'btn--danger btn--grow')
+        );
+    };
+
     view['C-04'] = c => {
         const org = get.org(c.uid),
-            asks = get.joins(org),
-            out = c.f.out && get.user(c.f.out);
-        const confirm = (title, text, label, at) =>
-            dialog(
-                `${title}`,
-                `<p>${text}</p>`,
-                btn('취소', on('closeStaff'), 'btn--grow') + btn(label, at, 'btn--primary btn--grow')
-            );
+            admin = me(c).admin,
+            asks = get.asks(c.uid),
+            manage = u => (u.id === c.uid ? chip('나') : admin ? btn('관리', on('set', 'out', u.id), 'btn--small') : '');
         return page(
             top(c, '직원 관리'),
-            `
-                <section class="code">
-                    <p>${e(org.name)} 직원 초대 코드</p>
-                    <p class="code__value">${staffCode(org.staffCode)}</p>
-                    <div class="code__actions">
-                        ${btn(icon('share', 'small') + '코드 보내기', on('share', staffCode(org.staffCode), '직원'), 'btn--grow btn--small')}
-                        ${btn(icon('refresh', 'small') + '재발급', on('set', 'ask', 'Y'), 'btn--grow btn--small')}
-                    </div>
-                </section>
-            ` +
-                notice(
-                    `우리 직원에게만 보내세요. ${org.kind === 'factory' ? '거래처와 배송자에게는 파트너 화면의 거래 초대 코드를 보냅니다.' : '승인한 직원은 주문과 정산서를 모두 볼 수 있습니다.'}`
-                ) +
-                (asks.length
-                    ? panel(
-                          '승인 대기',
-                          asks
-                              .map(u =>
-                                  row(
-                                      u.name,
-                                      u.phone,
-                                      btn('거절', on('answerJoin', u.id, ''), 'btn--small') +
-                                          btn('승인', on('answerJoin', u.id, 'Y'), 'btn--small btn--primary')
-                                  )
-                              )
-                              .join(''),
-                          chip(`${asks.length}명`, 'action')
-                      )
-                    : '') +
+            (admin ? staffInvite(org) : notice('직원 초대와 승인은 관리자가 합니다.')) +
+                (asks.length ? staffAsks(asks) : '') +
                 panel(
                     '직원',
                     get
                         .staff(org)
-                        .map(u =>
-                            row(
-                                u.name,
-                                u.phone,
-                                u.id === c.uid ? chip('나') : btn('내보내기', on('set', 'out', u.id), 'btn--small')
-                            )
-                        )
+                        .map(u => row(u.name, u.phone, (u.admin ? chip('관리자', 'done') : '') + manage(u)))
                         .join('')
                 ),
             '',
-            c.f.ask
-                ? confirm(
-                      '직원 코드를 새로 만들까요?',
-                      '지금 코드는 바로 쓸 수 없게 됩니다. 이미 들어온 직원은 그대로입니다.',
-                      '재발급하기',
-                      on('reissueStaff')
-                  )
-                : out
-                  ? confirm(
-                        `${e(out.name)}님을 내보낼까요?`,
-                        '회사의 주문과 정산서를 더 볼 수 없습니다. 지난 기록의 이름은 남습니다.',
-                        '내보내기',
-                        on('removeStaff', out.id)
-                    )
-                  : ''
+            admin ? staffDialog(c) : ''
         );
     };
 
@@ -460,6 +458,10 @@
         removeStaff: (s, uid) => {
             s.f.out = '';
             done(s, T.call('removeStaff', s.uid, uid), '직원을 내보냈습니다');
+        },
+        setAdmin: (s, uid, on) => {
+            s.f.out = '';
+            done(s, T.call('setAdmin', s.uid, uid, !!on), on ? '관리자로 지정했습니다' : '관리자에서 해제했습니다');
         },
         share: (s, code, kind) => {
             if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});

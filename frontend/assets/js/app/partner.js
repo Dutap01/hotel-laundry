@@ -25,7 +25,7 @@
             check = live.filter(o => o.status === 'DELIVERED'),
             rest = live.filter(o => o.status !== 'DELIVERED'),
             done = all.filter(o => o.status === 'APPROVED').reverse(),
-            asks = get.joins(get.org(c.uid)).length;
+            asks = get.asks(c.uid).length;
         return page(
             root(T.db.partners[p].name),
             (asks
