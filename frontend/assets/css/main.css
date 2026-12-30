@@ -131,7 +131,7 @@
 
     .page-lock__clock {
         padding: var(--sp-4) 0;
-        font-size: 6.4rem;
+        font-size: var(--fs-clock);
         font-weight: 600;
         line-height: 1;
         text-align: center;

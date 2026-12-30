@@ -447,6 +447,7 @@ ${e(c.f[key])}</textarea>
         home: homeOf,
         // prettier-ignore
         ui: {
+            ICONS: Object.keys(P),
             /* 화면 틀 */ page, root, top, foot, tabs, panel, dialog,
             /* 부품 */ icon, btn, chip, row, val, more, ticket, stripe, notice, empty, table, steps, handover, signed,
             /* 입력 */ input, choose, option, segment, count, photos, sign,

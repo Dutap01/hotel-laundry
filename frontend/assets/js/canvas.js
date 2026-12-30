@@ -1,53 +1,11 @@
 /* 화면명세서 캔버스: 휴대폰 조작 · 진행 방향 점선 · 끌기와 확대 · 눌러 보기 */
 (function () {
     const { SPEC, STORE, APP } = window;
-    const $ = s => document.querySelector(s),
-        $$ = s => [...document.querySelectorAll(s)];
-    const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+    const { $, $$, esc, START, OWNER, pressed } = window.DOC;
     const byId = Object.fromEntries(SPEC.screens.map(s => [s.id, s]));
-    const saved = {
-        get(k) {
-            try {
-                return localStorage.getItem(k);
-            } catch {
-                return null;
-            }
-        },
-        set(k, v) {
-            try {
-                localStorage.setItem(k, v);
-            } catch {
-                /* 저장이 막힌 브라우저 */
-            }
-        }
-    };
-
     const OS = { android: 'Android 360×800', ios: 'iPhone 390×844' };
 
     /* ───── 휴대폰 한 대(두 기종이 같은 상태를 보여 준다) ───── */
-    /* 화면마다 누구로, 무엇을 열어 둘지 [회원, 대상] */
-    const START = {
-        'C-01-2': [null, 'P'],
-        'C-02': ['u9'],
-        'C-02-1': ['u5', 'l7'],
-        'C-03': ['u2'],
-        'C-04': ['u2'],
-        'N-01': ['u2'],
-        'F-02-2': ['u1', 'l1'],
-        'F-03-1': ['u1', '1230-06'],
-        'F-04': ['u1', '1230-05'],
-        'F-04-1': ['u1', 'i1'],
-        'F-05-1': ['u1', '2026-12:maru'],
-        'D-02': ['u3', '1230-07'],
-        'D-02-1': ['u3', '1230-01'],
-        'D-03': ['u3', '1230-07'],
-        'D-04': ['u3', '1230-01'],
-        'D-05': ['u3', '1230-07'],
-        'P-03': ['u2', '1230-03'],
-        'P-03-1': ['u2', '1230-03']
-    };
-
-    const OWNER = { factory: 'u1', driver: 'u3', partner: 'u2' };
     const PARENT = {
         'C-01-1': 'C-01',
         'C-01-2': 'C-01-1',
@@ -834,12 +792,6 @@
     };
 
     /* ───── 위쪽 버튼 ───── */
-    const pressed = (sel, on) =>
-        $$(sel).forEach(b => {
-            const v = on(b);
-            b.classList.toggle('is-selected', v);
-            b.setAttribute('aria-pressed', v);
-        });
     const setOs = v => {
         os = v;
         document.body.classList.remove('is-only-ios', 'is-only-android');
@@ -850,18 +802,8 @@
         if (id) focus(id);
     };
 
-    const setTheme = t => {
-        document.documentElement.dataset.theme = t;
-        saved.set('hl-theme', t);
-        pressed('[data-theme-set]', b => b.dataset.themeSet === t);
-    };
-
     $$('[data-os-set]').forEach(b => {
         b.onclick = () => setOs(b.dataset.osSet);
-    });
-
-    $$('[data-theme-set]').forEach(b => {
-        b.onclick = () => setTheme(b.dataset.themeSet);
     });
 
     $('#hand').onclick = () => {
@@ -892,7 +834,6 @@
         if (e.key === ' ') space = false;
     });
 
-    setTheme(saved.get('hl-theme') === 'dark' ? 'dark' : 'light');
     setOs('both');
     pressed('#lines', () => true);
     const start = () => {

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>디자인가이드 - 호텔 세탁 수거 배송 관리 앱</title>
+<link rel="stylesheet" href="css/common.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/doc.css">
+</head>
+<body class="doc-page">
+<!-- 직접 고치지 않는다. 설명과 예시는 js/parts.js, 부품은 js/app/ui.js, 모양은 css 를 고친다 -->
+<header class="doc-bar">
+    <p class="doc-bar__title">호텔 세탁 디자인가이드</p>
+    <select class="doc-bar__select" id="pick" aria-label="항목 선택"></select>
+    <a class="doc-bar__btn" href="화면명세서.html">화면명세서</a>
+    <div class="doc-bar__set">
+        <button type="button" class="doc-bar__btn" data-theme-set="light">라이트</button>
+        <button type="button" class="doc-bar__btn" data-theme-set="dark">다크</button>
+    </div>
+</header>
+<div class="doc-main">
+    <nav class="doc-side" id="side" aria-label="항목 목록"></nav>
+    <main class="doc-guide" id="guide"></main>
+</div>
+<script src="js/spec.js"></script>
+<script src="js/store.js"></script>
+<script src="js/app/ui.js"></script>
+<script src="js/app/common.js"></script>
+<script src="js/app/factory.js"></script>
+<script src="js/app/driver.js"></script>
+<script src="js/app/partner.js"></script>
+<script src="js/doc.js"></script>
+<script src="js/parts.js"></script>
+<script src="js/guide.js"></script>
+</body>
+</html>
