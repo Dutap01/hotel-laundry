@@ -6,7 +6,7 @@
     // prettier-ignore
     const {
         /* 화면 틀 */ page, root, top, foot, tabs, panel, dialog,
-        /* 부품 */ icon, btn, chip, row, val, ticket, stripe, notice, empty, table, steps,
+        /* 부품 */ icon, btn, chip, row, val, ticket, stripe, notice, empty, table, steps, handover, signed,
         /* 입력 */ input, choose, segment, count, photos, sign,
         /* 버튼 동작 */ on, to, done,
         /* 값 */ e, me, factory, won, num, words, qtyOf, last, read, compare,
@@ -161,27 +161,28 @@
                   ? notice('공장이 이의 내용을 확인하고 있습니다.', '', 'clock')
                   : (o.answer ? notice(`<span class="u-strong">공장의 답변</span><br>${e(o.answer)}`, '', 'list') : '') +
                     (diff.length
-                        ? notice(`수거 때보다 ${text}. 확인한 뒤 승인하세요.`, 'action')
+                        ? notice(`수거 때보다 ${text}. 확인한 뒤 서명하세요.`, 'action')
                         : notice('수거한 수량과 배송 수량이 같습니다.', 'done', 'check'));
         return page(
             top(c, check ? '배송 검수' : `주문 ${o.id}`),
             head +
                 panel('명세서', table(['품목', '요청', '수거', '배송'], compare(o))) +
-                panel('배송 사진', photos(o.delPhotos)) +
-                panel('인수 서명', sign(o.sign) + `<p class="u-small u-muted">${e(o.signer)}</p>`) +
+                panel('배송 사진', photos(o.delPhotos) + handover(o)) +
+                signed(o) +
                 panel('진행 기록', steps(o)),
             check
                 ? foot(
                       btn('이의 제기', to('P-03-1', o.id), 'btn--danger') +
-                          btn('승인하기', on('set', 'ask', 'Y'), 'btn--primary btn--grow')
+                          btn('서명하고 승인', on('set', 'ask', 'Y'), 'btn--primary btn--grow')
                   )
                 : '',
             over ||
                 (c.f.ask && check
                     ? dialog(
-                          '이대로 승인할까요?',
-                          `<p>배송 수량 ${words(o.del)}으로 정산됩니다. 승인한 뒤에는 되돌릴 수 없습니다.</p>`,
+                          '인수 서명',
+                          `<p>${words(o.del)}, 이 수량으로 정산됩니다. 승인한 뒤에는 되돌릴 수 없습니다.</p>${sign(c.f.sign, true)}<p class="u-small u-muted">서명하는 분: ${e(me(c).name)}</p>`,
                           btn('취소', on('set', 'ask', ''), 'btn--grow') +
+                              (c.f.sign ? btn('다시 쓰기', on('set', 'sign', ''), 'btn--grow') : '') +
                               btn('승인하기', on('approve', o.id), 'btn--primary btn--grow')
                       )
                     : '')
@@ -283,7 +284,7 @@
                 s.tab('P-01')
             ),
         cancelOrder: (s, id) => done(s, T.call('cancel', id), '요청을 취소했습니다'),
-        approve: (s, id) => done(s, T.call('approve', id, s.uid), '승인했습니다', () => s.tab('P-01')),
+        approve: (s, id) => done(s, T.call('approve', id, s.uid, s.f.sign), '승인했습니다', () => s.tab('P-01')),
         dispute: (s, id) => done(s, T.call('dispute', id, s.uid, s.f.kind, s.f.content), '공장에 보냈습니다', () => s.tab('P-01'))
     });
 })();

@@ -49,8 +49,8 @@ window.SPEC = {
         ['F-04', '공장이 세탁 완료'],
         ['F-03-1', '공장이 배송 배차'],
         ['D-01', '기사가 배송 출발'],
-        ['D-04', '사진과 서명으로 배송 완료'],
-        ['P-03', '업체가 검수, 승인'],
+        ['D-04', '사진을 찍고 배송 완료'],
+        ['P-03', '업체가 검수, 서명, 승인'],
         ['F-05-1', '공장이 정산서 발행'],
         ['P-04', '업체가 정산서 확인']
     ],
@@ -607,15 +607,19 @@ window.SPEC = {
             group: 'driver',
             name: '배송 완료',
             path: '/driver/jobs/:id/deliver',
-            features: ['하역한 세탁물 사진을 찍는다', '업체 담당자의 서명을 화면에서 받는다'],
+            features: ['하역한 세탁물 사진을 찍는다', '직접 전달했는지, 보관 장소에 두었는지 고른다'],
             rules: [
-                '사진 1장 이상과 서명이 모두 있어야 완료된다. 빠진 것이 있으면 알려 준다',
-                '서명한 사람의 이름을 함께 적는다',
+                '사진이 1장 이상 있어야 완료된다',
+                '받을 사람이 없으면 보관 장소에 두고 둔 곳을 적는다. 업체에 등록된 보관 장소가 먼저 들어가 있다',
+                '기사는 서명하지 않는다. 서명은 업체 담당자가 검수할 때 한다',
                 '완료하면 업체와 공장에 푸시를 보낸다'
             ],
             api: [
                 ['POST /api/files', '파일 → { fileId, url }'],
-                ['POST /api/orders/{id}/deliver', '{ fileIds, signFileId, signerName } → true']
+                [
+                    'POST /api/orders/{id}/deliver',
+                    '{ items: [{ itemId, qty }], fileIds, handoverType: "HAND" | "LEFT", handoverPlace? } → true'
+                ]
             ],
             moves: [
                 ['배송 완료', 'D-01'],
@@ -684,23 +688,27 @@ window.SPEC = {
             group: 'partner',
             name: '배송 검수, 승인',
             path: '/partner/orders/:id/inspect',
-            features: ['명세서, 배송 사진, 서명을 한 화면에서 확인한다', '이상이 없으면 승인하고, 있으면 이의를 제기한다'],
+            features: [
+                '명세서, 배송 사진, 전달 방법을 한 화면에서 확인한다',
+                '이상이 없으면 서명하고 승인하고, 있으면 이의를 제기한다'
+            ],
             rules: [
                 '배송 승인은 그 세탁물을 맡긴 업체만 할 수 있다',
                 '수거와 배송 수량이 다르면 맨 위에 알리고 해당 숫자를 강조한다',
-                '승인하면 되돌릴 수 없어 한 번 더 묻는다',
+                '서명해야 승인된다. 서명한 사람은 로그인한 담당자 이름으로 남는다',
+                '승인하면 되돌릴 수 없다고 서명 창에서 알린다',
                 '자동 승인은 없다. 다음 날 오전 10시에 다시 알린다',
                 '승인한 배송 수량이 정산에 쓰인다'
             ],
             api: [
                 [
                     'GET /api/orders/{id}',
-                    '→ { orderNo, items: [{ itemName, requestQty, pickupQty, deliveryQty }], files: [{ type, url }], signerName, deliveredDttm }'
+                    '→ { orderNo, items: [{ itemName, requestQty, pickupQty, deliveryQty }], files: [{ type, url }], handoverType, handoverPlace, signerName?, deliveredDttm }'
                 ],
-                ['POST /api/orders/{id}/approve', '→ true']
+                ['POST /api/orders/{id}/approve', '{ signFileId } → true']
             ],
             moves: [
-                ['승인하기', 'P-01'],
+                ['서명하고 승인', 'P-01'],
                 ['이의 제기', 'P-03-1'],
                 ['뒤로', 'P-01']
             ]

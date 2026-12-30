@@ -298,6 +298,11 @@ ${e(c.f[key])}</textarea>
             ${edit && !d ? '<p class="sign__hint">여기에 손가락으로 서명하세요</p>' : ''}
         </div>
     `;
+    /* 배송한 뒤 어떻게 건넸는지 */
+    const handover = o =>
+        o.handover.how === 'LEFT' ? row('보관 장소에 두었습니다', o.handover.spot) : row('담당자에게 직접 전달했습니다', '');
+    /* 승인할 때 받은 업체 담당자의 서명 */
+    const signed = o => (o.sign ? panel('인수 서명', sign(o.sign) + `<p class="u-small u-muted">${e(o.signer)}</p>`) : '');
     const steps = o => `
         <ol class="steps">
             ${o.history
@@ -430,7 +435,7 @@ ${e(c.f[key])}</textarea>
         // prettier-ignore
         ui: {
             /* 화면 틀 */ page, root, top, foot, tabs, panel, dialog,
-            /* 부품 */ icon, btn, chip, row, val, more, ticket, stripe, notice, empty, table, steps,
+            /* 부품 */ icon, btn, chip, row, val, more, ticket, stripe, notice, empty, table, steps, handover, signed,
             /* 입력 */ input, choose, option, segment, count, photos, sign,
             /* 버튼 동작 */ on, to, done,
             /* 값 */ e, me, partner, factory, won, num, words, qtyOf, last, isPickup, fill, read, compare,

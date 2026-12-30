@@ -7,7 +7,7 @@
     const {
         /* 화면 틀 */ page, root, top, foot, tabs, panel, dialog,
         /* 부품 */ icon, btn, chip, row, val, ticket, stripe, notice, empty,
-        /* 입력 */ input, option, segment, count, photos, sign,
+        /* 입력 */ input, option, segment, count, photos,
         /* 버튼 동작 */ on, to, done,
         /* 값 */ e, partner, factory, words, qtyOf, isPickup, fill, read
     } = window.APP.ui;
@@ -426,7 +426,7 @@
         );
     };
 
-    init['D-04'] = c => ({ ...fill(get.order(c.p).pick), photos: [], signer: '', sign: '' });
+    init['D-04'] = c => ({ ...fill(get.order(c.p).pick), photos: [], how: 'HAND', spot: partner(get.order(c.p)).place });
 
     view['D-04'] = c => {
         const o = get.order(c.p);
@@ -441,11 +441,13 @@
             ) +
                 panel('하역 사진', photos(c.f.photos, true), `<span class="u-small u-muted">${c.f.photos.length} / 5</span>`) +
                 panel(
-                    '인수 서명',
-                    input(c, 'signer', '서명하는 분', { hint: '이름' }) + sign(c.f.sign, true),
-                    c.f.sign ? btn('다시 쓰기', on('set', 'sign', ''), 'btn--small btn--text') : ''
+                    '전달 방법',
+                    segment(c, 'how', [
+                        ['HAND', '직접 전달'],
+                        ['LEFT', '보관 장소에 둠']
+                    ]) + (c.f.how === 'LEFT' ? input(c, 'spot', '둔 곳', { hint: '예: 지하 1층 린넨실' }) : '')
                 ) +
-                '<p class="u-small u-muted">서명은 세탁물을 받았다는 확인입니다. 검수와 승인은 업체가 앱에서 따로 합니다.</p>',
+                '<p class="u-small u-muted">서명은 받지 않아도 됩니다. 업체 담당자가 앱에서 확인하고 직접 서명합니다.</p>',
             foot(btn('배송 완료', on('deliver', o.id), 'btn--primary btn--block'))
         );
     };
@@ -504,9 +506,7 @@
         pickup: (s, id) =>
             done(s, T.call('pickup', id, read(s.f), s.f.soil, s.f.photos, s.f.note), '수거를 완료했습니다', () => s.tab('D-01')),
         deliver: (s, id) =>
-            done(s, T.call('deliver', id, read(s.f), s.f.photos, s.f.sign, s.f.signer), '배송을 완료했습니다', () =>
-                s.tab('D-01')
-            ),
+            done(s, T.call('deliver', id, read(s.f), s.f.photos, s.f.how, s.f.spot), '배송을 완료했습니다', () => s.tab('D-01')),
         report: (s, id) => done(s, T.call('report', id, s.uid, s.f.cause, s.f.content), '공장에 알렸습니다', () => s.back())
     });
 

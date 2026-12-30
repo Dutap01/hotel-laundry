@@ -37,7 +37,6 @@
     const CAUSE = { VEHICLE: '차량 고장', CLOSED: '업체 휴무', DELAY: '도착 지연', ETC: '기타' };
     const KIND = { QTY: '수량', DAMAGE: '파손', STAIN: '오염', OTHER: '기타' };
     const NOW = '2026-12';
-    const SIGN = 'M60 58c14-34 26-36 24-8s14 12 24-6 14 24 26 4 16-20 20 0 26 4 40-10M70 72c50-8 100-8 150-4';
 
     /* ───── 예시 데이터 ───── */
     const seed = () => {
@@ -223,8 +222,7 @@
                         delDriver: 'u3',
                         pickPhotos: ['towel'],
                         delPhotos: ['cart'],
-                        sign: SIGN,
-                        signer: '최서윤',
+                        handover: { how: 'HAND', spot: '' },
                         history: [
                             ['어제 09:00', '최서윤 수거 요청'],
                             ['어제 10:20', '이하람 수거 완료'],
@@ -303,8 +301,7 @@
                         delDriver: 'u3',
                         pickPhotos: ['towel'],
                         delPhotos: ['cart', 'towel'],
-                        sign: SIGN,
-                        signer: '최서윤',
+                        handover: { how: 'LEFT', spot: '지하 1층 린넨실 안쪽 선반' },
                         history: [
                             ['08:10', '최서윤 수거 요청'],
                             ['08:25', '이하람 수거 배차'],
@@ -800,21 +797,33 @@
             );
             return true;
         },
-        deliver: (id, qty, photos, sign, signer) => {
+        /* how: HAND 직접 전달, LEFT 받을 사람이 없어 보관 장소에 둠 */
+        deliver: (id, qty, photos, how, spot) => {
             if (!photos.length) return { fail: '하역 사진을 한 장 이상 찍어 주세요' };
-            if (!signer.trim()) return { fail: '서명하는 분의 이름을 입력하세요' };
-            if (!sign) return { fail: '업체 담당자의 서명을 받아 주세요' };
+            if (how === 'LEFT' && !spot.trim()) return { fail: '세탁물을 둔 곳을 적어 주세요' };
             const o = get.order(id);
-            Object.assign(o, { del: clean(qty), delPhotos: photos, sign, signer, status: 'DELIVERED' });
+            Object.assign(o, {
+                del: clean(qty),
+                delPhotos: photos,
+                handover: { how, spot: how === 'LEFT' ? spot.trim() : '' },
+                status: 'DELIVERED'
+            });
             log(o, `${db.users[o.delDriver].name} 배송 완료`);
-            pushPartner(o.partner, '배송 검수가 필요합니다', '사진과 수량을 확인하고 승인하세요.', ['P-03', id]);
+            pushPartner(
+                o.partner,
+                '배송 검수가 필요합니다',
+                how === 'LEFT' ? `${spot.trim()}에 두었습니다. 확인하고 서명하세요.` : '사진과 수량을 확인하고 서명하세요.',
+                ['P-03', id]
+            );
             pushFactory(o.factory, '배송이 끝났습니다', `${db.partners[o.partner].name} ${id}, 검수 대기`, ['F-04', id]);
             return true;
         },
-        approve: (id, uid) => {
+        /* 서명은 로그인한 업체 담당자가 한다. 서명해야 승인된다 */
+        approve: (id, uid, sign) => {
+            if (!sign) return { fail: '서명해 주세요' };
             const o = get.order(id);
-            o.status = 'APPROVED';
-            log(o, `${db.users[uid].name} 승인`);
+            Object.assign(o, { sign, signer: db.users[uid].name, status: 'APPROVED' });
+            log(o, `${db.users[uid].name} 서명, 승인`);
             pushFactory(o.factory, '배송이 승인되었습니다', `${db.partners[o.partner].name} ${id}, 정산에 포함됩니다.`, ['F-05']);
             return true;
         },

@@ -6,7 +6,7 @@
     // prettier-ignore
     const {
         /* 화면 틀 */ page, root, top, foot, tabs, panel, dialog,
-        /* 부품 */ icon, btn, chip, row, val, more, ticket, stripe, notice, empty, table, steps,
+        /* 부품 */ icon, btn, chip, row, val, more, ticket, stripe, notice, empty, table, steps, handover, signed,
         /* 입력 */ input, option, segment, count, photos,
         /* 버튼 동작 */ on, to, done,
         /* 값 */ e, me, partner, won, words, qtyOf, isPickup, fill, read, compare,
@@ -377,7 +377,7 @@ ${
                           photos(o.pickPhotos) + (o.pickNote ? `<p class="u-small u-muted">${e(o.pickNote)}</p>` : '')
                       )
                     : '') +
-                (o.delPhotos.length ? panel('배송 사진', photos(o.delPhotos)) : '') +
+                (o.delPhotos.length ? panel('배송 사진', photos(o.delPhotos) + handover(o)) + signed(o) : '') +
                 panel('진행 기록', steps(o)),
             action ? foot(action) : ''
         );
