@@ -3,31 +3,15 @@
     const { view, init, act } = window.APP;
     const T = window.STORE;
     const { get } = T;
+    // prettier-ignore
     const {
-        icon,
-        input,
-        btn,
-        on,
-        to,
-        page,
-        top,
-        option,
-        foot,
-        e,
-        homeOf,
-        me,
-        root,
-        panel,
-        row,
-        chip,
-        tabs,
-        done,
-        period,
-        segment,
-        noOrg,
-        staffCode,
-        notice,
-        sheet
+        /* 화면 틀 */ page, root, top, foot, tabs, panel, dialog,
+        /* 부품 */ icon, btn, chip, row, notice,
+        /* 입력 */ input, option, segment,
+        /* 버튼 동작 */ on, to, done,
+        /* 값 */ e, me,
+        /* 회사, 기사 */ homeOf, noOrg, staffCode,
+        /* 정산 */ period
     } = window.APP.ui;
 
     init['C-01'] = () => ({ phone: '010-0000-3021', pw: 'test1234' });
@@ -196,32 +180,34 @@
         const l = get.link(c.p) || get.myLinks(c.uid, 'PENDING')[0];
         if (!l && (noOrg(me(c)) || me(c).join)) return staffWait(c);
         const f = l && T.db.factories[l.factory];
-        const body = !l
-            ? ['요청이 없습니다', '공장 코드를 입력해 연결을 요청하세요.', btn('공장 코드 입력', to('C-02'), 'btn--primary')]
-            : l.status === 'CONNECTED'
-              ? [
-                    `${e(f.name)}과<br>연결되었습니다`,
-                    '이제 앱을 쓸 수 있습니다.',
-                    btn('시작하기', on('tab', homeOf(me(c))), 'btn--primary')
-                ]
-              : l.status === 'REJECTED'
-                ? ['연결되지 않았습니다', '공장에 확인한 뒤 다시 요청하세요.', btn('코드 다시 입력', to('C-02'), 'btn--primary')]
-                : [
-                      `${e(f.name)}의 승인을<br>기다리고 있습니다`,
-                      '승인되면 알림으로 알려 드립니다.',
-                      btn('요청 취소', on('cancelLink', l.id))
-                  ];
-        return `
-            <div class="layout">
-                ${top(c, '공장 연결')}
-                <div class="page-wait">
-                    ${icon(l && l.status === 'CONNECTED' ? 'check' : 'clock', 'large')}
-                    <h3 class="page-wait__title">${body[0]}</h3>
-                    <p class="u-muted">${body[1]}</p>
-                    ${body[2]}
-                </div>
-            </div>
-        `;
+        const show = (mark, head, text, button) => waiting(c, '공장 연결', mark, head, text, button);
+        if (!l)
+            return show(
+                'clock',
+                '요청이 없습니다',
+                '공장 코드를 입력해 연결을 요청하세요.',
+                btn('공장 코드 입력', to('C-02'), 'btn--primary')
+            );
+        if (l.status === 'CONNECTED')
+            return show(
+                'check',
+                `${e(f.name)}과<br>연결되었습니다`,
+                '이제 앱을 쓸 수 있습니다.',
+                btn('시작하기', on('tab', homeOf(me(c))), 'btn--primary')
+            );
+        if (l.status === 'REJECTED')
+            return show(
+                'clock',
+                '연결되지 않았습니다',
+                '공장에 확인한 뒤 다시 요청하세요.',
+                btn('코드 다시 입력', to('C-02'), 'btn--primary')
+            );
+        return show(
+            'clock',
+            `${e(f.name)}의 승인을<br>기다리고 있습니다`,
+            '승인되면 알림으로 알려 드립니다.',
+            btn('요청 취소', on('cancelLink', l.id))
+        );
     };
 
     init['C-03'] = c => ({ phone: me(c).phone });
@@ -310,13 +296,11 @@
             asks = get.joins(org),
             out = c.f.out && get.user(c.f.out);
         const confirm = (title, text, label, at) =>
-            sheet(`
-                <h3 class="sheet__title">${title}</h3>
-                <p>${text}</p>
-                <div class="sheet__actions">
-                    ${btn('취소', on('closeStaff'), 'btn--grow')}${btn(label, at, 'btn--primary btn--grow')}
-                </div>
-            `);
+            dialog(
+                `${title}`,
+                `<p>${text}</p>`,
+                btn('취소', on('closeStaff'), 'btn--grow') + btn(label, at, 'btn--primary btn--grow')
+            );
         return page(
             top(c, '직원 관리'),
             `

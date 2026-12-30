@@ -1,34 +1,33 @@
 /* 토큰 · 초기화 · 글꼴 · 유틸. 색 · 간격 · 글자 크기 값은 여기에만 적는다 (1rem = 10px) */
 @font-face {
-    font-family: "Pretendard";
+    font-family: 'Pretendard';
     font-weight: 400;
     font-display: swap;
     src:
-        local("Pretendard Regular"),
-        url("fonts/Pretendard-Regular.woff2") format("woff2");
+        local('Pretendard Regular'),
+        url('fonts/Pretendard-Regular.woff2') format('woff2');
 }
 
 @font-face {
-    font-family: "Pretendard";
+    font-family: 'Pretendard';
     font-weight: 600;
     font-display: swap;
     src:
-        local("Pretendard SemiBold"),
-        url("fonts/Pretendard-SemiBold.woff2") format("woff2");
+        local('Pretendard SemiBold'),
+        url('fonts/Pretendard-SemiBold.woff2') format('woff2');
 }
 
 @font-face {
-    font-family: "Pretendard";
+    font-family: 'Pretendard';
     font-weight: 700;
     font-display: swap;
     src:
-        local("Pretendard Bold"),
-        url("fonts/Pretendard-Bold.woff2") format("woff2");
+        local('Pretendard Bold'),
+        url('fonts/Pretendard-Bold.woff2') format('woff2');
 }
 
-
 :root {
-    --font-base: "Pretendard", "Malgun Gothic", sans-serif;
+    --font-base: 'Pretendard', 'Malgun Gothic', sans-serif;
 
     --color-bg: #f3f5f7; /* 바탕 */
     --color-surface: #ffffff; /* 흰 린넨 */
@@ -68,8 +67,7 @@
     --time: 0.18s;
 }
 
-
-:root[data-theme="dark"] {
+:root[data-theme='dark'] {
     --color-bg: #0d1420;
     --color-surface: #162032;
     --color-sunken: #101828;
@@ -133,11 +131,6 @@ ol {
     outline-offset: 0.2rem;
 }
 
-
-.u-num {
-    font-variant-numeric: tabular-nums;
-}
-
 .u-muted {
     color: var(--color-muted);
 }
@@ -153,11 +146,6 @@ ol {
 .u-center {
     text-align: center;
 }
-
-.u-action {
-    color: var(--color-action);
-}
-
 
 @media (prefers-reduced-motion: reduce) {
     *,

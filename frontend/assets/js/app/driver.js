@@ -3,40 +3,13 @@
     const { view, init, act } = window.APP;
     const T = window.STORE;
     const { get, LABEL, CAUSE } = T;
+    // prettier-ignore
     const {
-        page,
-        root,
-        segment,
-        e,
-        ticket,
-        partner,
-        factory,
-        chip,
-        isPickup,
-        stripe,
-        to,
-        btn,
-        on,
-        words,
-        qtyOf,
-        empty,
-        tabs,
-        top,
-        notice,
-        foot,
-        panel,
-        row,
-        icon,
-        val,
-        sheet,
-        fill,
-        count,
-        photos,
-        input,
-        sign,
-        option,
-        done,
-        read
+        /* 화면 틀 */ page, root, top, foot, tabs, panel, dialog,
+        /* 부품 */ icon, btn, chip, row, val, ticket, stripe, notice, empty,
+        /* 입력 */ input, option, segment, count, photos, sign,
+        /* 버튼 동작 */ on, to, done,
+        /* 값 */ e, partner, factory, words, qtyOf, isPickup, fill, read
     } = window.APP.ui;
 
     /* ───── 길 안내 지도. 화면명세서용 예시이고, 앱에서는 지도 서비스와 휴대폰 GPS 로 바꾼다 ───── */
@@ -386,16 +359,17 @@
                       `
                 }${now.done ? '' : btn('다른 지도 앱으로 열기', on('map'), 'btn--text btn--small btn--block')}</div></div>` +
                 (f.gps === 'ask'
-                    ? sheet(`
-                          <h3 class="sheet__title">위치를 사용할까요?</h3>
-                          <p>
+                    ? dialog(
+                          '위치를 사용할까요?',
+                          `
+<p>
                               지도에 내 위치를 보여 주고 방문할 곳까지 길을 안내합니다. 안내하는 동안에만 쓰고, 위치 기록은
                               저장하지 않습니다.
                           </p>
-                          <div class="sheet__actions">
-                              ${btn('허용 안 함', on('gps', 'off'), 'btn--grow')}${btn('허용', on('gps', 'on'), 'btn--primary btn--grow')}
-                          </div>
-                      `)
+`,
+                          btn('허용 안 함', on('gps', 'off'), 'btn--grow') +
+                              btn('허용', on('gps', 'on'), 'btn--primary btn--grow')
+                      )
                     : '')
         ).replace('<div class="layout__body"></div>', '');
     };
@@ -436,17 +410,7 @@
             panel(
                 '실제 수량',
                 Object.keys(o.req)
-                    .map(
-                        k => `
-                            <div class="row">
-                                <div class="row__text">
-                                    <p class="row__name">${get.item(k).name}</p>
-                                    <p class="row__sub">요청 ${o.req[k]}</p>
-                                </div>
-                                ${count(c, 'q.' + k)}
-                            </div>
-                        `
-                    )
+                    .map(k => row(get.item(k).name, `요청 ${o.req[k]}`, count(c, 'q.' + k)))
                     .join('')
             ) +
                 panel(
@@ -472,17 +436,7 @@
             panel(
                 '하역 수량',
                 Object.keys(o.pick)
-                    .map(
-                        k => `
-                            <div class="row">
-                                <div class="row__text">
-                                    <p class="row__name">${get.item(k).name}</p>
-                                    <p class="row__sub">수거 ${o.pick[k]}</p>
-                                </div>
-                                ${count(c, 'q.' + k)}
-                            </div>
-                        `
-                    )
+                    .map(k => row(get.item(k).name, `수거 ${o.pick[k]}`, count(c, 'q.' + k)))
                     .join('')
             ) +
                 panel('하역 사진', photos(c.f.photos, true), `<span class="u-small u-muted">${c.f.photos.length} / 5</span>`) +

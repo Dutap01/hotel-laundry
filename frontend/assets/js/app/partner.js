@@ -3,51 +3,14 @@
     const { view, init, act } = window.APP;
     const T = window.STORE;
     const { LABEL, get, ITEMS, KIND } = T;
+    // prettier-ignore
     const {
-        me,
-        page,
-        root,
-        ticket,
-        words,
-        chip,
-        stripe,
-        to,
-        btn,
-        qtyOf,
-        last,
-        on,
-        empty,
-        tabs,
-        icon,
-        panel,
-        segment,
-        e,
-        count,
-        choose,
-        input,
-        top,
-        factory,
-        photos,
-        steps,
-        notice,
-        table,
-        compare,
-        sign,
-        foot,
-        sheet,
-        period,
-        sumOf,
-        picker,
-        amount,
-        row,
-        mon,
-        val,
-        won,
-        num,
-        ym,
-        lines,
-        done,
-        read
+        /* 화면 틀 */ page, root, top, foot, tabs, panel, dialog,
+        /* 부품 */ icon, btn, chip, row, val, ticket, stripe, notice, empty, table, steps,
+        /* 입력 */ input, choose, segment, count, photos, sign,
+        /* 버튼 동작 */ on, to, done,
+        /* 값 */ e, me, factory, won, num, words, qtyOf, last, read, compare,
+        /* 정산 */ ym, mon, period, picker, amount, sumOf, lines
     } = window.APP.ui;
 
     const RANK = ['DELIVERED', 'DISPUTED', 'DELIVERING', 'DELIVERY_ASSIGNED', 'READY', 'WASHING', 'PICKUP_ASSIGNED', 'REQUESTED'];
@@ -161,17 +124,7 @@
                           )
                       )
                     : '') +
-                panel(
-                    '품목과 수량',
-                    ITEMS.map(
-                        i => `
-                            <div class="row">
-                                <div class="row__text"><p class="row__name">${i.name}</p></div>
-                                ${count(c, 'q.' + i.id)}
-                            </div>
-                        `
-                    ).join('')
-                ) +
+                panel('품목과 수량', ITEMS.map(i => row(i.name, '', count(c, 'q.' + i.id))).join('')) +
                 choose(c, 'wish', '희망 시간', WISH) +
                 input(c, 'memo', '요청 사항', { hint: '예: 린넨실 앞에 두겠습니다' }) +
                 btn('수거 요청', on('request'), 'btn--primary btn--block'),
@@ -225,13 +178,12 @@
                 : '',
             over ||
                 (c.f.ask && check
-                    ? sheet(`
-                          <h3 class="sheet__title">이대로 승인할까요?</h3>
-                          <p>배송 수량 ${words(o.del)}으로 정산됩니다. 승인한 뒤에는 되돌릴 수 없습니다.</p>
-                          <div class="sheet__actions">
-                              ${btn('취소', on('set', 'ask', ''), 'btn--grow')}${btn('승인하기', on('approve', o.id), 'btn--primary btn--grow')}
-                          </div>
-                      `)
+                    ? dialog(
+                          '이대로 승인할까요?',
+                          `<p>배송 수량 ${words(o.del)}으로 정산됩니다. 승인한 뒤에는 되돌릴 수 없습니다.</p>`,
+                          btn('취소', on('set', 'ask', ''), 'btn--grow') +
+                              btn('승인하기', on('approve', o.id), 'btn--primary btn--grow')
+                      )
                     : '')
         );
     };
@@ -244,13 +196,11 @@
         get.order(c.p).status === 'DELIVERED'
             ? P03(
                   c,
-                  sheet(`
-                      <h3 class="sheet__title">어떤 문제가 있나요?</h3>
-                      ${segment(c, 'kind', Object.entries(KIND))}${input(c, 'content', '내용', { area: true, hint: '예: 수건이 4장 부족합니다' })}
-                      <div class="sheet__actions">
-                          ${btn('취소', on('back'), 'btn--grow')}${btn('공장에 보내기', on('dispute', c.p), 'btn--primary btn--grow')}
-                      </div>
-                  `)
+                  dialog(
+                      '어떤 문제가 있나요?',
+                      `${segment(c, 'kind', Object.entries(KIND))}${input(c, 'content', '내용', { area: true, hint: '예: 수건이 4장 부족합니다' })}`,
+                      btn('취소', on('back'), 'btn--grow') + btn('공장에 보내기', on('dispute', c.p), 'btn--primary btn--grow')
+                  )
               )
             : P03(c);
 

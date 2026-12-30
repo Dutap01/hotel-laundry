@@ -1,5 +1,6 @@
 /* 예시 데이터와 동작. 모든 휴대폰이 이 데이터를 함께 쓴다. 새로 고치면 처음으로 돌아간다 */
 (function () {
+    /* ───── 정해진 값 ───── */
     const ITEMS = [
         { id: 'sheet', name: '시트', unit: '장' },
         { id: 'towel', name: '수건', unit: '장' },
@@ -38,6 +39,7 @@
     const NOW = '2026-12';
     const SIGN = 'M60 58c14-34 26-36 24-8s14 12 24-6 14 24 26 4 16-20 20 0 26 4 40-10M70 72c50-8 100-8 150-4';
 
+    /* ───── 예시 데이터 ───── */
     const seed = () => {
         const order = (id, factory, partner, status, req, more) => ({
             id,
@@ -424,6 +426,7 @@
     const sum = q => Object.values(q).reduce((a, b) => a + b, 0);
     const clean = q => Object.fromEntries(Object.entries(q).filter(([, n]) => n > 0));
 
+    /* ───── 찾기, 계산 ───── */
     const get = {
         item: id => ITEMS.find(i => i.id === id),
         user: id => db.users[id],
@@ -536,6 +539,7 @@
         years: () => [...new Set(Object.keys(db.base).map(k => Number(k.slice(0, 4))))].sort()
     };
 
+    /* ───── 알림, 기록 ───── */
     const push = (uid, title, body, go, urgent) => {
         const u = db.users[uid];
         if (!u || (!u.push && !urgent)) return;
@@ -557,6 +561,7 @@
         db.touched = o.id;
     };
 
+    /* ───── 초대 코드, 직원 ───── */
     /* 거래 초대 코드는 6자리, 직원 초대 코드는 8자리. 길이가 달라 서로 바꿔 쓸 수 없다 */
     const orgs = () => [...Object.values(db.factories), ...Object.values(db.partners)];
     const newCode = size => {
@@ -605,8 +610,10 @@
                 });
     };
 
+    /* ───── 동작 ───── */
     /* 모든 동작은 성공하면 값, 실패하면 { fail: '사유' } 를 돌려준다 */
     const run = {
+        /* ── 가입, 로그인 ── */
         login: (phone, pw) => {
             const u = Object.values(db.users).find(x => x.phone.replace(/\D/g, '') === phone.replace(/\D/g, '') && x.pw === pw);
             return u || { fail: '번호 또는 비밀번호가 맞지 않습니다' };
@@ -636,6 +643,7 @@
             db.users[id] = u;
             return u;
         },
+        /* ── 공장과 연결 ── */
         connect: (uid, code) => {
             const f = Object.values(db.factories).find(x => x.code === code.toUpperCase());
             if (!f && staffOrg(code)) return { fail: '직원 초대 코드입니다. 공장에 여섯 자리 거래 초대 코드를 물어보세요' };
@@ -701,6 +709,7 @@
             get.link(id).prices = prices;
             return true;
         },
+        /* ── 주문: 요청부터 승인까지 ── */
         request: (uid, factory, req, wish, memo) => {
             req = clean(req);
             if (!sum(req)) return { fail: '품목 수량을 하나 이상 입력하세요' };
@@ -809,6 +818,7 @@
             pushFactory(o.factory, '배송이 승인되었습니다', `${db.partners[o.partner].name} ${id}, 정산에 포함됩니다.`, ['F-05']);
             return true;
         },
+        /* ── 이의, 긴급 이슈 ── */
         dispute: (id, uid, kind, content) => {
             if (content.trim().length < 5) return { fail: '내용을 5자 이상 적어 주세요' };
             const o = get.order(id),
@@ -876,6 +886,7 @@
             );
             return i;
         },
+        /* ── 정산 ── */
         issueBill: (factory, partner, month) => {
             if (month === NOW && !db.closed) return { fail: '12월이 끝난 뒤에 발행할 수 있습니다' };
             const b = get.bill(factory, partner, month);
@@ -893,6 +904,7 @@
             );
             return true;
         },
+        /* ── 직원 ── */
         joinStaff: (uid, code) => checkStaffCode(db.users[uid].role, code) || askJoin(db.users[uid], code),
         cancelJoin: uid => {
             delete db.users[uid].join;
@@ -927,6 +939,7 @@
             (org.kind === 'factory' ? db.factories : db.partners)[org.id].staffCode = newCode(8);
             return true;
         },
+        /* ── 기사 근무 ── */
         /* 기사가 직접 고르는 근무 상태: ON 출근, REST 휴식, OFF 퇴근 */
         duty: (uid, state) => {
             const n = get.jobs(uid).length;
@@ -934,6 +947,7 @@
             Object.assign(db.users[uid], { duty: state, dutyAt: time() });
             return true;
         },
+        /* ── 내 정보 ── */
         profile: (uid, patch) => {
             Object.assign(db.users[uid], patch);
             return true;

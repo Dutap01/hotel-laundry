@@ -3,52 +3,15 @@
     const { view, init, act } = window.APP;
     const T = window.STORE;
     const { get, CAUSE, LABEL, ITEMS, KIND } = T;
+    // prettier-ignore
     const {
-        me,
-        page,
-        root,
-        panel,
-        row,
-        partner,
-        more,
-        to,
-        isPickup,
-        on,
-        chip,
-        ticket,
-        words,
-        qtyOf,
-        stripe,
-        empty,
-        btn,
-        tabs,
-        e,
-        icon,
-        sheet,
-        fill,
-        read,
-        top,
-        val,
-        foot,
-        segment,
-        option,
-        count,
-        table,
-        compare,
-        notice,
-        photos,
-        steps,
-        input,
-        dutyChip,
-        period,
-        picker,
-        amount,
-        sumOf,
-        mon,
-        won,
-        ym,
-        lines,
-        done
+        /* 화면 틀 */ page, root, top, foot, tabs, panel, dialog,
+        /* 부품 */ icon, btn, chip, row, val, more, ticket, stripe, notice, empty, table, steps,
+        /* 입력 */ input, option, segment, count, photos,
+        /* 버튼 동작 */ on, to, done,
+        /* 값 */ e, me, partner, won, words, qtyOf, isPickup, fill, read, compare,
+        /* 회사, 기사 */ dutyChip,
+        /* 정산 */ ym, mon, period, picker, amount, sumOf, lines
     } = window.APP.ui;
 
     const todo = o => o.status === 'REQUESTED' || o.status === 'READY';
@@ -207,16 +170,16 @@
     view['F-02-1'] = c =>
         F02(
             c,
-            sheet(`
-                <h3 class="sheet__title">거래 초대 코드를 새로 만들까요?</h3>
-                <p>
+            dialog(
+                '거래 초대 코드를 새로 만들까요?',
+                `
+<p>
                     지금 코드 ${T.db.factories[me(c).factory].code}은 바로 쓸 수 없게 됩니다. 이미 연결된 파트너는 그대로
                     유지됩니다.
                 </p>
-                <div class="sheet__actions">
-                    ${btn('취소', on('back'), 'btn--grow')}${btn('재발급하기', on('reissue'), 'btn--primary btn--grow')}
-                </div>
-            `)
+`,
+                btn('취소', on('back'), 'btn--grow') + btn('재발급하기', on('reissue'), 'btn--primary btn--grow')
+            )
         );
 
     init['F-02-2'] = c => fill(get.link(c.p).prices || {}, 'price.');
@@ -242,26 +205,24 @@
                     ? panel(
                           '품목별 단가',
                           keys
-                              .map(
-                                  k => `
-                                      <div class="row">
-                                          <div class="row__text">
-                                              <p class="row__name">${get.item(k).name}</p>
-                                              <p class="row__sub">${get.item(k).unit}당</p>
-                                          </div>
-                                          <label class="price">
-                                              <input
-                                                  class="price__input"
-                                                  data-f="price.${k}"
-                                                  data-num
-                                                  inputmode="numeric"
-                                                  aria-label="${get.item(k).name} 단가"
-                                                  value="${c.f['price.' + k] || 0}"
-                                              />
-                                              원
-                                          </label>
-                                      </div>
-                                  `
+                              .map(k =>
+                                  row(
+                                      get.item(k).name,
+                                      `${get.item(k).unit}당`,
+                                      `
+                                              <label class="price">
+                                                  <input
+                                                      class="price__input"
+                                                      data-f="price.${k}"
+                                                      data-num
+                                                      inputmode="numeric"
+                                                      aria-label="${get.item(k).name} 단가"
+                                                      value="${c.f['price.' + k] || 0}"
+                                                  />
+                                                  원
+                                              </label>
+                                          `
+                                  )
                               )
                               .join('') +
                               rest
@@ -347,36 +308,38 @@
             ds = get.drivers(o.factory),
             d = ds.find(x => x.user.id === c.f.driver && x.can);
         const plan = d
-            ? `
-                  <div class="row">
-                      <div class="row__text">
-                          <p class="row__name">방문 순서</p>
-                          <p class="row__sub">
-                              ${d.stops.map(x => `${x.no} ${e(x.name)} ${x.kind}`).join(', ') || '오늘 첫 일감입니다'}
-                          </p>
-                      </div>
-                      ${count(c, 'visit')}
-                  </div>
-              `
+            ? row(
+                  '방문 순서',
+                  d.stops.map(x => `${x.no} ${x.name} ${x.kind}`).join(', ') || '오늘 첫 일감입니다',
+                  count(c, 'visit')
+              )
             : '<p>출근한 기사가 없습니다. 기사에게 연락해 출근을 요청하세요.</p>';
         return F03(
             c,
-            sheet(`
-                <h3 class="sheet__title">${e(partner(o).name)} ${isPickup(o) ? '수거' : '배송'} 기사</h3>
-                ${
-                    ds.length
-                        ? ds
-                              .map(x =>
-                                  option(x.user.name, x.text, d === x, x.can ? on('driver', x.user.id) : 'disabled', dutyChip(x))
-                              )
-                              .join('') + plan
-                        : '<p>연결된 기사가 없습니다. 파트너 화면에서 거래 초대 코드를 보내세요.</p>'
-                }
-                <div class="sheet__actions">
-                    ${btn('취소', on('back'), 'btn--grow')}${d ? btn('지정하기', on('assign'), 'btn--primary btn--grow') : ''}
-                </div>
-            `)
+            dialog(
+                `${e(partner(o).name)} ${isPickup(o) ? '수거' : '배송'} 기사`,
+                `
+${
+    ds.length
+        ? ds.map(x => option(x.user.name, x.text, d === x, x.can ? on('driver', x.user.id) : 'disabled', dutyChip(x))).join('') +
+          plan
+        : '<p>연결된 기사가 없습니다. 파트너 화면에서 거래 초대 코드를 보내세요.</p>'
+}
+`,
+                btn('취소', on('back'), 'btn--grow') + (d ? btn('지정하기', on('assign'), 'btn--primary btn--grow') : '')
+            )
         );
+    };
+
+    /* 주문 상세 아래 버튼: 지금 단계에서 공장이 할 일 하나 */
+    const nextStep = (o, issue) => {
+        const main = 'btn--primary btn--block';
+        if (issue) return btn(issue.type === 'URGENT' ? '긴급 이슈 처리' : '이의 처리', to('F-04-1', issue.id), main);
+        if (todo(o)) return btn(isPickup(o) ? '수거 기사 지정' : '배송 기사 지정', to('F-03-1', o.id), main);
+        if (o.status === 'WASHING') return btn('세탁 완료', on('ready', o.id), main);
+        if (['PICKUP_ASSIGNED', 'DELIVERY_ASSIGNED'].includes(o.status))
+            return btn('기사 바꾸기', to('F-03-1', o.id), 'btn--block');
+        return '';
     };
 
     view['F-04'] = c => {
@@ -384,16 +347,8 @@
             picked = T.sum(o.pick),
             done = T.sum(o.del),
             issue = T.db.issues.find(i => i.order === o.id && i.open),
-            who = o.delDriver || o.pickDriver;
-        const action = issue
-            ? btn(issue.type === 'URGENT' ? '긴급 이슈 처리' : '이의 처리', to('F-04-1', issue.id), 'btn--primary btn--block')
-            : todo(o)
-              ? btn(isPickup(o) ? '수거 기사 지정' : '배송 기사 지정', to('F-03-1', o.id), 'btn--primary btn--block')
-              : o.status === 'WASHING'
-                ? btn('세탁 완료', on('ready', o.id), 'btn--primary btn--block')
-                : ['PICKUP_ASSIGNED', 'DELIVERY_ASSIGNED'].includes(o.status)
-                  ? btn('기사 바꾸기', to('F-03-1', o.id), 'btn--block')
-                  : '';
+            who = o.delDriver || o.pickDriver,
+            action = nextStep(o, issue);
         return page(
             top(c, `주문 ${o.id}`),
             ticket({
@@ -463,17 +418,7 @@
                     : panel(
                           '배송 수량',
                           Object.keys(o.pick)
-                              .map(
-                                  k => `
-                                      <div class="row">
-                                          <div class="row__text">
-                                              <p class="row__name">${get.item(k).name}</p>
-                                              <p class="row__sub">수거 ${o.pick[k]}</p>
-                                          </div>
-                                          ${count(c, 'q.' + k)}
-                                      </div>
-                                  `
-                              )
+                              .map(k => row(get.item(k).name, `수거 ${o.pick[k]}`, count(c, 'q.' + k)))
                               .join('')
                       )) +
                 input(c, 'answer', '처리 내용', { area: true, hint: urgent ? '기사에게 전할 내용' : '업체에 전할 내용' }),

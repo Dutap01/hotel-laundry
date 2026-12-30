@@ -87,6 +87,9 @@
         `<div class="layout">${head}<div class="layout__body">${body}</div>${foot}${over}</div>`;
     const foot = html => `<div class="layout__foot">${html}</div>`;
     const sheet = html => `<div class="sheet"><div class="sheet__panel">${html}</div></div>`;
+    /* 확인 창: 제목, 내용, 버튼 */
+    const dialog = (title, body, buttons) =>
+        sheet(`<h3 class="sheet__title">${title}</h3>${body}<div class="sheet__actions">${buttons}</div>`);
     const stripe = (o, act) => {
         const [done, now] = STAGE[o.status];
         return `
@@ -341,20 +344,13 @@ ${e(c.f[key])}</textarea>
     const noOrg = u => u.role !== 'D' && !u.factory && !u.partner;
     /* 직원 코드는 네 자리씩 끊어 보여 준다 */
     const staffCode = t => `${t.slice(0, 4)}-${t.slice(4)}`;
-    const homeOf = u =>
-        noOrg(u)
-            ? u.join && u.join.status === 'PENDING'
-                ? 'C-02-1'
-                : 'C-02'
-            : u.role === 'F'
-              ? 'F-01'
-              : get.myLinks(u.id, 'CONNECTED').length
-                ? u.role === 'D'
-                    ? 'D-01'
-                    : 'P-01'
-                : get.myLinks(u.id, 'PENDING').length
-                  ? 'C-02-1'
-                  : 'C-02';
+    /* 로그인한 뒤 처음 보여 줄 화면 */
+    const homeOf = u => {
+        const waits = noOrg(u) ? u.join && u.join.status === 'PENDING' : get.myLinks(u.id, 'PENDING').length;
+        if (u.factory) return 'F-01';
+        if (!noOrg(u) && get.myLinks(u.id, 'CONNECTED').length) return u.role === 'D' ? 'D-01' : 'P-01';
+        return waits ? 'C-02-1' : 'C-02';
+    };
 
     /* 정산 기간: 연도를 넘기고, 월별이면 달을 고른다. c.f = { year, month: '2026-12', by: 'month' | 'year' } */
     const ym = k => `${k.slice(0, 4)}년 ${Number(k.slice(5))}월`,
@@ -431,64 +427,15 @@ ${e(c.f[key])}</textarea>
         init: {},
         act: {},
         home: homeOf,
+        // prettier-ignore
         ui: {
-            e,
-            won,
-            num,
-            P,
-            icon,
-            on,
-            to,
-            btn,
-            chip,
-            top,
-            root,
-            TABS,
-            tabs,
-            page,
-            foot,
-            sheet,
-            stripe,
-            ticket,
-            row,
-            val,
-            more,
-            input,
-            choose,
-            count,
-            option,
-            segment,
-            panel,
-            table,
-            notice,
-            empty,
-            drawing,
-            photo,
-            photos,
-            sign,
-            steps,
-            me,
-            partner,
-            factory,
-            qtyOf,
-            words,
-            last,
-            isPickup,
-            fill,
-            read,
-            compare,
-            homeOf,
-            noOrg,
-            staffCode,
-            dutyChip,
-            ym,
-            mon,
-            period,
-            picker,
-            amount,
-            sumOf,
-            lines,
-            done
+            /* 화면 틀 */ page, root, top, foot, tabs, panel, dialog,
+            /* 부품 */ icon, btn, chip, row, val, more, ticket, stripe, notice, empty, table, steps,
+            /* 입력 */ input, choose, option, segment, count, photos, sign,
+            /* 버튼 동작 */ on, to, done,
+            /* 값 */ e, me, partner, factory, won, num, words, qtyOf, last, isPickup, fill, read, compare,
+            /* 회사, 기사 */ homeOf, noOrg, staffCode, dutyChip,
+            /* 정산 */ ym, mon, period, picker, amount, sumOf, lines
         }
     };
 })();

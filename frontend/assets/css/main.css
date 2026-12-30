@@ -43,7 +43,6 @@
     }
 }
 
-
 .page-start {
     display: flex;
     flex-direction: column;
@@ -75,7 +74,6 @@
     }
 }
 
-
 .page-wait {
     display: flex;
     flex-direction: column;
@@ -93,7 +91,6 @@
         line-height: 1.35;
     }
 }
-
 
 .page-today {
     border-bottom: 0.3rem solid var(--color-brass);
@@ -122,7 +119,6 @@
         font-variant-numeric: tabular-nums;
     }
 }
-
 
 .page-lock {
     display: flex;
