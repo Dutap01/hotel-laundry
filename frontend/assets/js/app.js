@@ -1,6 +1,6 @@
 /* 화면 모양과 버튼. 화면 번호는 spec.js 와 같다. c = 휴대폰 한 대의 상태 { uid, os, p(대상), f(입력값) } */
 (function () {
-    const T = window.STORE, { get, ITEMS, LABEL, STAGE, CAUSE, KIND } = T;
+    const MAP = window.MAP, T = window.STORE, { get, ITEMS, LABEL, STAGE, CAUSE, KIND } = T;
     const e = t => String(t == null ? '' : t).replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[x]);
     const won = n => n.toLocaleString('ko-KR') + '원', num = n => n.toLocaleString('ko-KR');
     const P = {
@@ -11,6 +11,7 @@
         back: '<path d="M20 12H4M10 6l-6 6 6 6"/>', chevron: '<path d="M15 5l-7 7 7 7"/>', next: '<path d="M9 5l7 7-7 7"/>', check: '<path d="M5 12.500l5 5L19 7"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
         phone: '<path d="M5 3h4l2 5-2.500 2a12 12 0 005.500 5.500l2-2.500 5 2v4c0 1-1 2-2 2C10 21 3 14 3 5c0-1 1-2 2-2z"/>', camera: '<path d="M4 7h4l2-3h4l2 3h4v13H4z"/><circle cx="12" cy="13" r="4"/>',
         alert: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>', share: '<path d="M12 15V3M8 7l4-4 4 4M5 12v9h14v-9"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
+        left: '<path d="M18 20V11H6M10 6l-5 5 5 5"/>', right: '<path d="M6 20V11h12M14 6l5 5-5 5"/>', straight: '<path d="M12 21V4M6 10l6-6 6 6"/>',
         towel: '<path d="M5 4h14v16H5zM5 14h14M5 17h14"/>', refresh: '<path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/>'
     };
 
@@ -146,8 +147,24 @@
     const gone = (c, o) => page(top(c, partner(o).name), notice('이 일감은 끝났거나 다른 기사가 맡았습니다.', 'done', 'check') + ticket({ name: partner(o).name, meta: words(qtyOf(o)), chip: chip(LABEL[o.status]), stripe: stripe(o) }), foot(btn('오늘 일정으로', on('tab', 'D-01'), 'btn--primary btn--block')));
     const mineNow = (c, o) => get.jobs(c.uid).includes(o);
     V['D-02'] = c => { const o = get.order(c.p); if (!mineNow(c, o)) return gone(c, o); const p = partner(o), u = get.contact(o.partner), q = isPickup(o) ? o.req : o.pick;
-        return page(top(c, `${p.name} ${isPickup(o) ? '수거' : '배송'}`), panel('방문할 곳', row(p.address, p.place) + row(u.name, u.phone, btn(icon('phone', 'small') + '전화', on('phone', u.phone), 'btn--small')) + btn('길 찾기', on('map'), 'btn--block')) + panel(isPickup(o) ? '수거할 품목' : '배송할 품목', Object.entries(q).map(([k, n]) => row(get.item(k).name, '', val(n + get.item(k).unit))).join('')) + (o.memo ? notice(e(o.memo), '', 'list') : '') + btn(icon('alert', 'small') + '긴급 이슈 보고', to('D-05', o.id), 'btn--danger btn--block'),
+        return page(top(c, `${p.name} ${isPickup(o) ? '수거' : '배송'}`), panel('방문할 곳', row(p.address, p.place) + row(u.name, u.phone, btn(icon('phone', 'small') + '전화', on('phone', u.phone), 'btn--small')) + `<button type="button" class="map-card" aria-label="지도로 길 안내"${to('D-02-1', o.id)}>${MAP.draw({ id: o.partner, t: 0, pins: [[o.partner, o.visit]], label: `${p.name} 가는 길` })}<span class="map-card__bar"><span>${MAP.at(o.partner, 0).rest}, 약 ${MAP.at(o.partner, 0).min}분</span><span class="map-card__go">지도로 길 안내</span></span></button>`) + panel(isPickup(o) ? '수거할 품목' : '배송할 품목', Object.entries(q).map(([k, n]) => row(get.item(k).name, '', val(n + get.item(k).unit))).join('')) + (o.memo ? notice(e(o.memo), '', 'list') : '') + btn(icon('alert', 'small') + '긴급 이슈 보고', to('D-05', o.id), 'btn--danger btn--block'),
             foot(o.status === 'PICKUP_ASSIGNED' ? btn('수거 완료하기', to('D-03', o.id), 'btn--primary btn--block') : o.status === 'DELIVERY_ASSIGNED' ? btn('배송 출발', on('depart', o.id), 'btn--primary btn--block') : btn('배송 완료하기', to('D-04', o.id), 'btn--primary btn--block'))); };
+    /* 위치 권한은 앱에서 처음 들어올 때 한 번만 묻는다. c.gps: '' 안 물음, 'on' 허용, 'off' 거절 */
+    const TURN = { left: '좌회전', right: '우회전', straight: '목적지까지 직진', end: '목적지에 도착했습니다' };
+    const clockAfter = min => { const m = T.db.clock + min; return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+    const guide = p => p.done ? TURN.end : p.turn === 'straight' ? `${p.ahead} 앞 목적지` : `${p.ahead} 앞 ${TURN[p.turn]}`;
+    INIT['D-02-1'] = c => ({ t: 0, nav: '', wide: '', gps: c.gps || (c.past.length ? 'ask' : 'on') });
+    V['D-02-1'] = c => { const o = get.order(c.p); if (!mineNow(c, o)) return gone(c, o); const p = partner(o), f = c.f, off = f.gps !== 'on', now = MAP.at(o.partner, f.t), pickup = isPickup(o);
+        const jobs = get.jobs(c.uid).map(j => [j.partner, j.visit]);
+        const banner = f.nav || now.done ? `<div class="route__guide${now.done ? ' is-arrived' : ''}" role="status"><span class="route__turn">${icon(now.done ? 'check' : now.turn, 'large')}</span><div><p class="route__next" data-nav="next">${guide(now)}</p><p data-nav="road">${now.done ? e(p.place || p.address) : now.road}</p></div></div>` : '';
+        const buttons = now.done ? btn(pickup ? '수거 완료하기' : '배송 완료하기', to(pickup ? 'D-03' : 'D-04', o.id), 'btn--primary btn--block') : f.nav ? btn('안내 끝내기', on('navStop'), 'btn--grow') + btn(f.wide ? '내 위치 따라가기' : '전체 경로 보기', on('set', 'wide', f.wide ? '' : 'Y'), 'btn--grow') : btn(o.status === 'DELIVERY_ASSIGNED' ? '배송 출발하고 안내 시작' : '안내 시작', on('navStart'), 'btn--primary btn--block');
+        return page(top(c, `${p.name} 가는 길`), '', '', `<div class="route"><div class="route__map">${MAP.draw({ id: o.partner, t: f.t, follow: f.nav && !f.wide && !now.done, pins: jobs, hideMe: off, label: `${p.name} 가는 길 지도` })}${banner}</div><div class="route__panel">${off ? notice('위치를 쓸 수 없어 내 위치와 안내를 보여 줄 수 없습니다. 휴대폰 설정에서 위치를 허용하거나 다른 지도 앱을 쓰세요.', 'action') + btn('위치 다시 허용', on('gps', 'ask'), 'btn--primary btn--block') : `<div class="route__sum"><p><span class="route__time" data-nav="min">${now.done ? '도착' : now.min + '분'}</span> <span data-nav="rest">${now.done ? '' : now.rest}</span></p><p class="u-muted" data-nav="eta">${now.done ? '' : clockAfter(now.min) + ' 도착 예정'}</p></div><div class="layout__line">${buttons}</div>`}${now.done ? '' : btn('다른 지도 앱으로 열기', on('map'), 'btn--text btn--small btn--block')}</div></div>` +
+            (f.gps === 'ask' ? sheet(`<h3 class="sheet__title">위치를 사용할까요?</h3><p>지도에 내 위치를 보여 주고 방문할 곳까지 길을 안내합니다. 안내하는 동안에만 쓰고, 위치 기록은 저장하지 않습니다.</p><div class="sheet__actions">${btn('허용 안 함', on('gps', 'off'), 'btn--grow')}${btn('허용', on('gps', 'on'), 'btn--primary btn--grow')}</div>`) : '')).replace('<div class="layout__body"></div>', ''); };
+    /* 안내 중에 위치가 바뀔 때마다 부른다. 화면을 다시 그리지 않고 움직인 것만 바꾼다 */
+    const move = s => { const f = s.f, id = get.order(s.p).partner; f.t = Math.min(1, f.t + 0.005); const p = MAP.at(id, f.t); if (p.done) { f.nav = ''; return s.draw(); }
+        const turned = f.turn !== p.turn + p.road; f.turn = p.turn + p.road; if (turned) return s.draw();
+        const text = { next: guide(p), road: p.road, min: p.min + '분', rest: p.rest, eta: clockAfter(p.min) + ' 도착 예정' };
+        s.els.forEach(el => { const q = k => el.querySelector(k), map = q('[data-map]'); if (!map) return; map.setAttribute('viewBox', MAP.view(id, f.t, !f.wide)); q('[data-car]').setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${p.angle})`); Object.entries(text).forEach(([k, t]) => { const n = q(`[data-nav="${k}"]`); if (n) n.textContent = t; }); }); };
     INIT['D-03'] = c => ({ ...fill(get.order(c.p).req), soil: '보통', note: '', photos: [] });
     V['D-03'] = c => { const o = get.order(c.p); if (!mineNow(c, o) || !isPickup(o)) return gone(c, o);
         return page(top(c, `${partner(o).name} 수거`), panel('실제 수량', Object.keys(o.req).map(k => `<div class="row"><div class="row__text"><p class="row__name">${get.item(k).name}</p><p class="row__sub">요청 ${o.req[k]}</p></div>${count(c, 'q.' + k)}</div>`).join('')) + panel('오염도', segment(c, 'soil', [['보통', '보통'], ['심함', '심함']])) + panel('사진', photos(c.f.photos, true), `<span class="u-small u-muted">${c.f.photos.length} / 5</span>`) + input(c, 'note', '메모', { area: true, hint: '얼룩, 파손이 있으면 적어 주세요' }), foot(btn('수거 완료', on('pickup', o.id), 'btn--primary btn--block'))); };
@@ -201,7 +218,7 @@
         togglePush: s => { const v = !get.user(s.uid).push; done(s, T.call('profile', s.uid, { push: v }), v ? '알림을 켰습니다' : '알림을 껐습니다. 긴급 이슈는 계속 옵니다'); },
         logout: s => { s.uid = null; s.tab('C-01'); }, leave: s => done(s, T.call('leave', s.uid), '탈퇴했습니다', () => { s.uid = null; s.tab('C-01'); }),
         share: (s, code) => { if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {}); s.toast(`초대 코드 ${code}를 복사했습니다`); },
-        phone: (s, n) => s.toast(`${n}로 전화를 겁니다`), map: s => s.toast('지도 앱에서 길을 찾습니다'),
+        phone: (s, n) => s.toast(`${n}로 전화를 겁니다`), map: s => s.toast('휴대폰의 지도 앱을 엽니다'),
         reissue: s => done(s, T.call('reissue', get.user(s.uid).factory), '새 초대 코드를 만들었습니다', () => s.back()),
         answer: (s, id, ok) => done(s, T.call('answerLink', id, !!ok), ok ? '연결을 승인했습니다' : '연결을 거절했습니다'),
         addPrice: (s, id) => { s.f['price.' + id] = 0; s.draw(); }, savePrices: (s, id) => done(s, T.call('prices', id, read(s.f, 'price.')), '단가를 저장했습니다', () => s.back()),
@@ -211,6 +228,9 @@
         ready: (s, id) => done(s, T.call('ready', id), '세탁 완료로 바꿨습니다. 배송 기사를 지정하세요'),
         resolve: (s, id) => done(s, T.call('resolve', id, read(s.f), s.f.answer), get.issue(id).type === 'URGENT' ? '처리했습니다' : '업체에 다시 검수를 요청했습니다', () => s.tab('F-01')),
         issueBill: (s, m, p) => done(s, T.call('issueBill', get.user(s.uid).factory, p, Number(m)), '정산서를 발행했습니다'),
+        gps: (s, v) => { s.f.gps = v; if (v !== 'ask') s.gps = v; s.draw(); },
+        navStart: s => { const begin = () => { Object.assign(s.f, { nav: 'Y', wide: '', t: 0 }); s.draw(); }; return get.order(s.p).status === 'DELIVERY_ASSIGNED' ? done(s, T.call('depart', s.p), '배송을 출발했습니다', begin) : begin(); },
+        navStop: s => { Object.assign(s.f, { nav: '', wide: '', t: 0 }); s.draw(); },
         depart: (s, id) => done(s, T.call('depart', id), '배송을 출발했습니다', () => s.screen === 'D-02' ? s.draw() : s.go('D-02', id)),
         addPhoto: s => { s.f.photos = [...s.f.photos, s.f.photos.length % 2 ? 'towel' : 'cart']; s.draw(); }, dropPhoto: (s, i) => { s.f.photos = s.f.photos.filter((x, n) => n !== Number(i)); s.draw(); },
         pickup: (s, id) => done(s, T.call('pickup', id, read(s.f), s.f.soil, s.f.photos, s.f.note), '수거를 완료했습니다', () => s.tab('D-01')),
@@ -223,5 +243,5 @@
         dispute: (s, id) => done(s, T.call('dispute', id, s.f.kind, s.f.content), '공장에 보냈습니다', () => s.tab('P-01'))
     };
 
-    window.APP = { view: V, init: INIT, act: A, home: homeOf, pushCard: card };
+    window.APP = { move, view: V, init: INIT, act: A, home: homeOf, pushCard: card };
 })();

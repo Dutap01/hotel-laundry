@@ -9,15 +9,15 @@
 
     /* ───── 휴대폰 한 대(두 기종이 같은 상태를 보여 준다) ───── */
     /* 화면마다 누구로, 무엇을 열어 둘지 [회원, 대상] */
-    const START = { 'C-01-2': [null, 'P'], 'C-02': ['u9'], 'C-02-1': ['u5', 'l7'], 'C-03': ['u2'], 'N-01': ['u2'], 'F-02-2': ['u1', 'l1'], 'F-03-1': ['u1', '1230-06'], 'F-04': ['u1', '1230-05'], 'F-04-1': ['u1', 'i1'], 'F-05-1': ['u1', '12:maru'], 'D-02': ['u3', '1230-07'], 'D-03': ['u3', '1230-07'], 'D-04': ['u3', '1230-01'], 'D-05': ['u3', '1230-07'], 'P-03': ['u2', '1230-03'], 'P-03-1': ['u2', '1230-03'] };
+    const START = { 'C-01-2': [null, 'P'], 'C-02': ['u9'], 'C-02-1': ['u5', 'l7'], 'C-03': ['u2'], 'N-01': ['u2'], 'F-02-2': ['u1', 'l1'], 'F-03-1': ['u1', '1230-06'], 'F-04': ['u1', '1230-05'], 'F-04-1': ['u1', 'i1'], 'F-05-1': ['u1', '12:maru'], 'D-02': ['u3', '1230-07'], 'D-02-1': ['u3', '1230-01'], 'D-03': ['u3', '1230-07'], 'D-04': ['u3', '1230-01'], 'D-05': ['u3', '1230-07'], 'P-03': ['u2', '1230-03'], 'P-03-1': ['u2', '1230-03'] };
     const OWNER = { factory: 'u1', driver: 'u3', partner: 'u2' };
-    const PARENT = { 'C-01-1': 'C-01', 'C-01-2': 'C-01-1', 'C-02': 'C-03', 'C-02-1': 'C-02', 'F-02-1': 'F-02', 'F-02-2': 'F-02', 'F-03-1': 'F-03', 'F-04': 'F-03', 'F-04-1': 'F-01', 'F-05-1': 'F-05', 'D-02': 'D-01', 'D-03': 'D-02', 'D-04': 'D-02', 'D-05': 'D-02', 'P-03': 'P-01', 'P-03-1': 'P-03' };
+    const PARENT = { 'C-01-1': 'C-01', 'C-01-2': 'C-01-1', 'C-02': 'C-03', 'C-02-1': 'C-02', 'F-02-1': 'F-02', 'F-02-2': 'F-02', 'F-03-1': 'F-03', 'F-04': 'F-03', 'F-04-1': 'F-01', 'F-05-1': 'F-05', 'D-02': 'D-01', 'D-02-1': 'D-02', 'D-03': 'D-02', 'D-04': 'D-02', 'D-05': 'D-02', 'P-03': 'P-01', 'P-03-1': 'P-03' };
     const phones = [];
 
     const phone = (uid, screen, p) => {
         const s = { start: { uid, screen, p }, els: [], note: null, banner: null };
         const enter = (id, target, f) => { s.screen = id; s.p = target || undefined; s.f = f || (APP.init[id] ? APP.init[id](s) : {}); };
-        s.reset = () => { s.uid = s.start.uid; s.past = []; s.kept = null; s.note = s.banner = null; enter(s.start.screen, s.start.p); };
+        s.reset = () => { s.uid = s.start.uid; s.gps = ''; s.past = []; s.kept = null; s.note = s.banner = null; enter(s.start.screen, s.start.p); };
         s.go = (id, target) => { s.past.push({ id: s.screen, p: s.p, f: s.f }); enter(id, target, id === 'C-01-2' && s.kept ? { ...s.kept, role: target } : null); s.draw(true); };
         s.tab = id => { s.past = []; s.kept = null; enter(id); s.draw(true); };
         s.back = () => {
@@ -48,7 +48,7 @@
     /* ───── 캔버스 그리기 ───── */
     const list = a => `<ul>${a.map(t => `<li class="doc-card__item">${esc(t)}</li>`).join('')}</ul>`;
     const card = s => `<aside class="doc-card"><h3 class="doc-card__name">${esc(s.name)}</h3><p class="doc-card__path">${s.path}</p><h4 class="doc-card__sub">기능</h4>${list(s.features)}<h4 class="doc-card__sub">규칙</h4>${list(s.rules)}${s.api.length ? `<h4 class="doc-card__sub">API</h4>${s.api.map(([r, d]) => `<p class="doc-card__api"><span class="doc-card__route">${esc(r)}</span><br>${esc(d)}</p>`).join('')}` : ''}${s.moves.length ? `<h4 class="doc-card__sub">화면 이동</h4>${s.moves.map(([b, to, memo]) => to ? `<button type="button" class="doc-card__move" data-go="${to}">${b}: <span class="doc-no">${to}</span> ${byId[to].name}${memo ? ` (${memo})` : ''}</button>` : `<p class="doc-card__move">${b}: ${memo}</p>`).join('')}` : ''}</aside>`;
-    const board = id => { const s = byId[id]; return `<article class="doc-screen" data-screen="${id}"><header class="doc-screen__head"><h3 class="doc-screen__title"><span class="doc-no">${id}</span>${esc(s.name)}</h3><p class="doc-screen__now"></p><button type="button" class="doc-screen__home" data-home>이 화면으로 되돌리기</button></header><div class="doc-screen__body">${deviceHtml('android')}${deviceHtml('ios')}${card(s)}</div></article>`; };
+    const board = id => { const s = byId[id]; return `<article class="doc-screen" data-screen="${id}"><header class="doc-screen__head"><h3 class="doc-screen__title"><span class="doc-no">${id}</span>${esc(s.name)}</h3><p class="doc-screen__same">두 기종이 함께 움직입니다</p><p class="doc-screen__now"></p><button type="button" class="doc-screen__home" data-home>이 화면으로 되돌리기</button></header><div class="doc-screen__body">${deviceHtml('android')}${deviceHtml('ios')}${card(s)}</div></article>`; };
     $('#world').innerHTML = `<section class="doc-intro"><div class="doc-intro__main"><h1 class="doc-intro__title">${SPEC.title}</h1><p class="doc-intro__text">${SPEC.overview}</p></div><div class="doc-intro__side"><h2 class="doc-intro__sub">주문 하나가 지나가는 순서</h2><ol class="doc-intro__list">${SPEC.flow.map(([id, t], i) => `<li><button type="button" class="doc-intro__item" data-go="${id}"><span>${i + 1}.</span><span class="doc-no">${id}</span>${t}</button></li>`).join('')}</ol></div></section>` +
         SPEC.groups.map(g => `<section class="doc-group" data-group="${g.id}"><h2 class="doc-group__title">${g.name}</h2><p class="doc-group__text">${g.text}</p>${g.rows.map(r => `<div class="doc-group__row">${r.map(board).join('')}</div>`).join('')}</section>`).join('');
 
@@ -200,6 +200,9 @@
     const open = () => { buildTry(); box.classList.add('is-open'); };
     const close = () => { box.classList.remove('is-open'); };
     $('#tryOpen').onclick = open; $('#tryClose').onclick = close; addEventListener('resize', sizeTry);
+
+    /* 길 안내 중인 휴대폰의 위치를 옮긴다(예시 이동). 보이지 않는 휴대폰은 건너뛴다 */
+    setInterval(() => phones.forEach(s => { if (s.screen === 'D-02-1' && s.f.nav && s.els.some(el => el.offsetWidth)) APP.move(s); }), 120);
 
     STORE.onChange(() => phones.forEach(s => s.draw()));
     STORE.onPush(p => trio.filter(s => s.uid === p.user && s.els.length && box.classList.contains('is-open')).forEach(s => s.push(p)));

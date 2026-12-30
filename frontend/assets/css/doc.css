@@ -70,6 +70,7 @@
 .doc-screen { position: relative; border-radius: 6px;
     .doc-screen__head { display: flex; align-items: center; gap: 16px; min-height: 60px; margin-bottom: 12px; padding: 0 6px; }
     .doc-screen__title { display: flex; gap: 14px; font-size: 32px; font-weight: 700; }
+    .doc-screen__same { padding: 4px 12px; border-radius: 6px; background: var(--color-surface); font-size: 16px; color: var(--color-muted); }
     .doc-screen__now { margin-left: auto; font-size: 18px; }
     .doc-screen__home { display: none; min-height: 44px; padding: 0 16px; border-radius: 6px; background: var(--color-primary); color: var(--color-on-primary); font-size: 16px; font-weight: 600; }
     .doc-screen__body { display: flex; gap: 28px; align-items: flex-start; }
@@ -104,7 +105,7 @@
     &.doc-device--ios { .doc-device__frame { width: 410px; height: 864px; border-radius: 56px; } .doc-device__status { height: 54px; padding: 0 30px 0 40px; } .doc-device__cut { top: 11px; width: 118px; height: 33px; border-radius: 20px; } .doc-device__nav { height: 24px; } .doc-device__pill { width: 134px; } }
     &.doc-device--android { .doc-device__frame { width: 380px; height: 820px; border-radius: 34px; } .doc-device__status { height: 34px; padding: 0 18px; } .doc-device__cut { top: 9px; width: 16px; height: 16px; border-radius: 50%; } .doc-device__nav { height: 20px; } .doc-device__pill { width: 90px; } }
 }
-.is-only-ios .doc-device--android, .is-only-android .doc-device--ios { display: none; }
+.is-only-ios .doc-device--android, .is-only-android .doc-device--ios, .is-only-ios .doc-screen__same, .is-only-android .doc-screen__same { display: none; }
 .doc-try .doc-device { display: block; }
 .doc-try { position: fixed; z-index: 20; inset: 0; display: none; flex-direction: column; background: var(--color-stripe);
     &.is-open { display: flex; }
