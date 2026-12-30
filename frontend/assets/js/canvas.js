@@ -125,7 +125,8 @@
 
     /* ───── 이동 · 확대 ───── */
     const view = $('#view'); let x = 0, y = 0, z = 1;
-    const paint = () => { world.style.transform = `translate(${x}px, ${y}px) scale(${z})`; svg.style.setProperty('--edge', `${Math.max(1.4, 1 / z)}px`); $('#zoom').textContent = Math.round(z * 100) + '%'; };
+    let near = false; /* 크게 보기로 넘어갈 때 안내를 접고, 돌아오면 편다 */
+    const paint = () => { if (near !== z >= 0.65) { near = !near; $('#legend').open = !near; } world.style.transform = `translate(${x}px, ${y}px) scale(${z})`; /* 확대해도 선과 이름은 화면에서 같은 크기, 50%부터 흐려져 65%에서 사라진다 */ const show = Math.max(0, Math.min(1, (0.65 - z) / 0.15)); svg.style.setProperty('--edge', `${0.8 / z}px`); svg.style.setProperty('--label', `${Math.min(24, 13 / z)}px`); svg.style.setProperty('--fade', 0.4 * show); svg.style.setProperty('--name', show); $('#zoom').textContent = Math.round(z * 100) + '%'; };
     const local = (cx, cy) => { const r = view.getBoundingClientRect(); return [cx - r.left, cy - r.top]; };
     const zoomAt = (nz, cx, cy) => { [cx, cy] = local(cx, cy); nz = Math.min(2, Math.max(0.04, nz)); x = cx - (cx - x) * nz / z; y = cy - (cy - y) * nz / z; z = nz; paint(); };
     const middle = () => { const r = view.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
