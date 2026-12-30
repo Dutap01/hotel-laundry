@@ -61,7 +61,7 @@
     /* ───── 진행 방향 점선 ───── */
     const NS = 'http://www.w3.org/2000/svg', world = $('#world');
     const svg = document.createElementNS(NS, 'svg'); svg.classList.add('doc-edges');
-    svg.innerHTML = `<defs>${['move', 'order', 'hot'].map(k => `<marker id="arrow-${k}" class="doc-arrow doc-arrow--${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z"/></marker>`).join('')}</defs><g></g>`;
+    svg.innerHTML = `<defs>${['move', 'order', 'hot'].map(k => `<marker id="arrow-${k}" class="doc-arrow doc-arrow--${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z"/></marker>`).join('')}</defs><g></g>`;
     world.prepend(svg); const layer = svg.querySelector('g');
     const edges = [];
     const isBack = label => /^(뒤로|취소|요청 취소)$/.test(label);
@@ -125,7 +125,7 @@
 
     /* ───── 이동 · 확대 ───── */
     const view = $('#view'); let x = 0, y = 0, z = 1;
-    const paint = () => { world.style.transform = `translate(${x}px, ${y}px) scale(${z})`; svg.style.setProperty('--edge', `${Math.max(3, 1.6 / z)}px`); $('#zoom').textContent = Math.round(z * 100) + '%'; };
+    const paint = () => { world.style.transform = `translate(${x}px, ${y}px) scale(${z})`; svg.style.setProperty('--edge', `${Math.max(1.4, 1 / z)}px`); $('#zoom').textContent = Math.round(z * 100) + '%'; };
     const local = (cx, cy) => { const r = view.getBoundingClientRect(); return [cx - r.left, cy - r.top]; };
     const zoomAt = (nz, cx, cy) => { [cx, cy] = local(cx, cy); nz = Math.min(2, Math.max(0.04, nz)); x = cx - (cx - x) * nz / z; y = cy - (cy - y) * nz / z; z = nz; paint(); };
     const middle = () => { const r = view.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
