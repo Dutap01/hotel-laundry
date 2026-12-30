@@ -4,8 +4,39 @@
     const T = window.STORE;
     const { get, LABEL, CAUSE } = T;
     const {
-        page, root, segment, e, ticket, partner, factory, chip, isPickup, stripe, to, btn, on, words, qtyOf, empty,
-        tabs, top, notice, foot, panel, row, icon, val, sheet, fill, count, photos, input, sign, option, done, read
+        page,
+        root,
+        segment,
+        e,
+        ticket,
+        partner,
+        factory,
+        chip,
+        isPickup,
+        stripe,
+        to,
+        btn,
+        on,
+        words,
+        qtyOf,
+        empty,
+        tabs,
+        top,
+        notice,
+        foot,
+        panel,
+        row,
+        icon,
+        val,
+        sheet,
+        fill,
+        count,
+        photos,
+        input,
+        sign,
+        option,
+        done,
+        read
     } = window.APP.ui;
 
     /* ───── 길 안내 지도. 화면명세서용 예시이고, 앱에서는 지도 서비스와 휴대폰 GPS 로 바꾼다 ───── */
@@ -159,6 +190,7 @@
 
     view['D-01'] = c => {
         const all = get.jobs(c.uid),
+            u = get.user(c.uid),
             ls = get.myLinks(c.uid, 'CONNECTED'),
             done = get.doneJobs(c.uid),
             mine = o => c.f.factory === 'all' || o.factory === c.f.factory,
@@ -166,10 +198,42 @@
             list = (left ? all : done).filter(mine);
         return page(
             root('오늘 일정'),
-            segment(c, 'tab', [
-                ['left', `남은 일 ${all.length}`],
-                ['done', `끝낸 일 ${done.length}`]
-            ]) +
+            panel(
+                '근무 상태',
+                `
+                    <div class="segment" role="group" aria-label="근무 상태">
+                        ${[
+                            ['ON', '출근'],
+                            ['REST', '휴식'],
+                            ['OFF', '퇴근']
+                        ]
+                            .map(
+                                ([k, t]) => `
+                                    <button
+                                        type="button"
+                                        class="segment__item${u.duty === k ? ' is-selected' : ''}"
+                                        aria-pressed="${u.duty === k}"
+                                        ${on('duty', k)}
+                                    >
+                                        ${t}
+                                    </button>
+                                `
+                            )
+                            .join('')}
+                    </div>
+                    <p class="u-small u-muted">${
+                        {
+                            ON: `${u.dutyAt}부터 근무 중. 공장이 일감을 맡길 수 있습니다.`,
+                            REST: `${u.dutyAt}부터 휴식 중. 공장에 휴식으로 보입니다.`,
+                            OFF: '출근을 누르면 공장이 일감을 맡길 수 있습니다.'
+                        }[u.duty]
+                    }</p>
+                `
+            ) +
+                segment(c, 'tab', [
+                    ['left', `남은 일 ${all.length}`],
+                    ['done', `끝낸 일 ${done.length}`]
+                ]) +
                 (ls.length > 1
                     ? segment(c, 'factory', [
                           ['all', '모든 공장'],
@@ -305,12 +369,12 @@
                 <div class="route__map">
                 ${MAP.draw({ id: o.partner, t: f.t, follow: f.nav && !f.wide && !now.done, pins: jobs, hideMe: off, label: `${p.name} 가는 길 지도` })}${banner}</div>
                 <div class="route__panel">${
-                off
-                    ? notice(
-                          '위치를 쓸 수 없어 내 위치와 안내를 보여 줄 수 없습니다. 휴대폰 설정에서 위치를 허용하거나 다른 지도 앱을 쓰세요.',
-                          'action'
-                      ) + btn('위치 다시 허용', on('gps', 'ask'), 'btn--primary btn--block')
-                    : `
+                    off
+                        ? notice(
+                              '위치를 쓸 수 없어 내 위치와 안내를 보여 줄 수 없습니다. 휴대폰 설정에서 위치를 허용하거나 다른 지도 앱을 쓰세요.',
+                              'action'
+                          ) + btn('위치 다시 허용', on('gps', 'ask'), 'btn--primary btn--block')
+                        : `
                           <div class="route__sum">
                               <p>
                                   <span class="route__time" data-nav="min">${now.done ? '도착' : now.min + '분'}</span>
@@ -320,7 +384,7 @@
                           </div>
                           <div class="layout__line">${buttons}</div>
                       `
-            }${now.done ? '' : btn('다른 지도 앱으로 열기', on('map'), 'btn--text btn--small btn--block')}</div></div>` +
+                }${now.done ? '' : btn('다른 지도 앱으로 열기', on('map'), 'btn--text btn--small btn--block')}</div></div>` +
                 (f.gps === 'ask'
                     ? sheet(`
                           <h3 class="sheet__title">위치를 사용할까요?</h3>
@@ -452,6 +516,8 @@
 
     /* 버튼을 눌렀을 때 하는 일. s = 휴대폰 한 대 { uid, screen, p(대상), f(입력값), go, tab, back, toast } */
     Object.assign(act, {
+        duty: (s, k) =>
+            done(s, T.call('duty', s.uid, k), { ON: '출근했습니다', REST: '휴식으로 바꿨습니다', OFF: '퇴근했습니다' }[k]),
         map: s => s.toast('휴대폰의 지도 앱을 엽니다'),
         gps: (s, v) => {
             s.f.gps = v;

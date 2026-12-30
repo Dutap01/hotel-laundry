@@ -4,9 +4,50 @@
     const T = window.STORE;
     const { LABEL, get, ITEMS, KIND } = T;
     const {
-        me, page, root, ticket, words, chip, stripe, to, btn, qtyOf, last, on, empty, tabs, icon, panel, segment, e,
-        count, choose, input, top, factory, photos, steps, notice, table, compare, sign, foot, sheet, period, sumOf,
-        picker, amount, row, mon, val, won, num, ym, lines, done, read
+        me,
+        page,
+        root,
+        ticket,
+        words,
+        chip,
+        stripe,
+        to,
+        btn,
+        qtyOf,
+        last,
+        on,
+        empty,
+        tabs,
+        icon,
+        panel,
+        segment,
+        e,
+        count,
+        choose,
+        input,
+        top,
+        factory,
+        photos,
+        steps,
+        notice,
+        table,
+        compare,
+        sign,
+        foot,
+        sheet,
+        period,
+        sumOf,
+        picker,
+        amount,
+        row,
+        mon,
+        val,
+        won,
+        num,
+        ym,
+        lines,
+        done,
+        read
     } = window.APP.ui;
 
     const RANK = ['DELIVERED', 'DISPUTED', 'DELIVERING', 'DELIVERY_ASSIGNED', 'READY', 'WASHING', 'PICKUP_ASSIGNED', 'REQUESTED'];
@@ -20,22 +61,26 @@
             live = all.filter(o => RANK.includes(o.status)).sort((a, b) => RANK.indexOf(a.status) - RANK.indexOf(b.status)),
             check = live.filter(o => o.status === 'DELIVERED'),
             rest = live.filter(o => o.status !== 'DELIVERED'),
-            done = all.filter(o => o.status === 'APPROVED').reverse();
+            done = all.filter(o => o.status === 'APPROVED').reverse(),
+            asks = get.joins(get.org(c.uid)).length;
         return page(
             root(T.db.partners[p].name),
-            check
-                .map(o =>
-                    ticket({
-                        action: true,
-                        name: '배송이 도착했습니다',
-                        meta: `${o.id}, ${words(o.del)}`,
-                        chip: chip('검수 필요', 'action'),
-                        stripe: stripe(o, true),
-                        at: to('P-03', o.id),
-                        foot: btn('검수하기', to('P-03', o.id), 'btn--primary btn--block')
-                    })
-                )
-                .join('') +
+            (asks
+                ? panel('', row('직원 가입 요청이 있습니다', `${asks}명이 승인을 기다립니다`, icon('next', 'small'), to('C-04')))
+                : '') +
+                check
+                    .map(o =>
+                        ticket({
+                            action: true,
+                            name: '배송이 도착했습니다',
+                            meta: `${o.id}, ${words(o.del)}`,
+                            chip: chip('검수 필요', 'action'),
+                            stripe: stripe(o, true),
+                            at: to('P-03', o.id),
+                            foot: btn('검수하기', to('P-03', o.id), 'btn--primary btn--block')
+                        })
+                    )
+                    .join('') +
                 (rest.length
                     ? '<h3 class="layout__heading">진행 중</h3>' +
                       rest
@@ -288,7 +333,7 @@
                 s.tab('P-01')
             ),
         cancelOrder: (s, id) => done(s, T.call('cancel', id), '요청을 취소했습니다'),
-        approve: (s, id) => done(s, T.call('approve', id), '승인했습니다', () => s.tab('P-01')),
-        dispute: (s, id) => done(s, T.call('dispute', id, s.f.kind, s.f.content), '공장에 보냈습니다', () => s.tab('P-01'))
+        approve: (s, id) => done(s, T.call('approve', id, s.uid), '승인했습니다', () => s.tab('P-01')),
+        dispute: (s, id) => done(s, T.call('dispute', id, s.uid, s.f.kind, s.f.content), '공장에 보냈습니다', () => s.tab('P-01'))
     });
 })();

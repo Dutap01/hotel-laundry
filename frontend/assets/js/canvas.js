@@ -31,6 +31,7 @@
         'C-02': ['u9'],
         'C-02-1': ['u5', 'l7'],
         'C-03': ['u2'],
+        'C-04': ['u2'],
         'N-01': ['u2'],
         'F-02-2': ['u1', 'l1'],
         'F-03-1': ['u1', '1230-06'],
@@ -52,6 +53,7 @@
         'C-01-2': 'C-01-1',
         'C-02': 'C-03',
         'C-02-1': 'C-02',
+        'C-04': 'C-03',
         'F-02-1': 'F-02',
         'F-02-2': 'F-02',
         'F-03-1': 'F-03',
@@ -125,6 +127,12 @@
             }, 5000);
         };
         s.draw = moved => {
+            /* 회사에서 내보낸 직원은 회사 화면을 더 볼 수 없다 */
+            const u = s.uid && STORE.db.users[s.uid];
+            if (u && !u.factory && !u.partner && /^([FP]-|C-04)/.test(s.screen)) {
+                s.past = [];
+                enter(APP.home(u));
+            }
             s.els.forEach(el => {
                 const app = el.querySelector('.doc-device__app'),
                     os = el.dataset.os,
@@ -255,8 +263,8 @@
             <div class="doc-intro__side">
             <h2 class="doc-intro__sub">주문 하나가 지나가는 순서</h2><ol class="doc-intro__list">
             ${SPEC.flow
-            .map(
-                ([id, t], i) => `
+                .map(
+                    ([id, t], i) => `
                     <li>
                         <button type="button" class="doc-intro__item" data-go="${id}">
                             <span>${i + 1}.</span>
@@ -265,8 +273,8 @@
                         </button>
                     </li>
                 `
-            )
-            .join('')}</ol></div></section>` +
+                )
+                .join('')}</ol></div></section>` +
         SPEC.groups
             .map(
                 g => `

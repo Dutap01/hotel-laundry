@@ -4,9 +4,51 @@
     const T = window.STORE;
     const { get, CAUSE, LABEL, ITEMS, KIND } = T;
     const {
-        me, page, root, panel, row, partner, more, to, isPickup, on, chip, ticket, words, qtyOf, stripe, empty, btn,
-        tabs, e, icon, sheet, fill, read, top, val, foot, segment, option, count, table, compare, notice, photos,
-        steps, input, period, picker, amount, sumOf, mon, won, ym, lines, done
+        me,
+        page,
+        root,
+        panel,
+        row,
+        partner,
+        more,
+        to,
+        isPickup,
+        on,
+        chip,
+        ticket,
+        words,
+        qtyOf,
+        stripe,
+        empty,
+        btn,
+        tabs,
+        e,
+        icon,
+        sheet,
+        fill,
+        read,
+        top,
+        val,
+        foot,
+        segment,
+        option,
+        count,
+        table,
+        compare,
+        notice,
+        photos,
+        steps,
+        input,
+        dutyChip,
+        period,
+        picker,
+        amount,
+        sumOf,
+        mon,
+        won,
+        ym,
+        lines,
+        done
     } = window.APP.ui;
 
     const todo = o => o.status === 'REQUESTED' || o.status === 'READY';
@@ -22,7 +64,9 @@
         const issues = get.openIssues(f),
             wait = all.filter(todo),
             joins = get.links(f, 'PENDING'),
-            n = issues.length + (wait.length ? 1 : 0) + (joins.length ? 1 : 0);
+            asks = get.joins(get.org(c.uid)),
+            team = get.drivers(f),
+            n = issues.length + [wait, joins, asks].filter(x => x.length).length;
         const live = all.filter(o => !['APPROVED', 'CANCELED'].includes(o.status)).reverse();
         return page(
             root(T.db.factories[f].name),
@@ -65,8 +109,18 @@
                                         more(),
                                         on('tab', 'F-02')
                                     )
+                                  : '') +
+                              (asks.length
+                                  ? row('직원 가입 요청이 있습니다', `${asks.length}명이 승인을 기다립니다`, more(), to('C-04'))
                                   : ''),
                           chip(`${n}건`, 'action')
+                      )
+                    : '') +
+                (team.length
+                    ? panel(
+                          '오늘 기사',
+                          team.map(d => row(d.user.name, d.text, dutyChip(d), to('F-02-2', d.link))).join(''),
+                          `<span class="u-small u-muted">출근 ${team.filter(d => d.can).length} / ${team.length}</span>`
                       )
                     : '') +
                 (live.length
@@ -84,8 +138,8 @@
                           .join('')
                     : empty(
                           '아직 주문이 없습니다',
-                          '거래처와 기사에게 초대 코드를 보내세요.',
-                          btn('초대 코드 보기', on('tab', 'F-02'), 'btn--primary')
+                          '거래처와 기사에게 거래 초대 코드를 보내세요.',
+                          btn('거래 초대 코드 보기', on('tab', 'F-02'), 'btn--primary')
                       )),
             tabs('F', 'F-01')
         );
@@ -95,7 +149,7 @@
         const f = T.db.factories[me(c).factory],
             wait = get.links(f.id, 'PENDING'),
             ps = get.links(f.id, 'CONNECTED', 'P'),
-            ds = get.links(f.id, 'CONNECTED', 'D');
+            ds = get.drivers(f.id);
         const title = l => {
             const u = get.user(l.user);
             return u.partner ? T.db.partners[u.partner].name : u.name;
@@ -103,10 +157,10 @@
         return page(
             root('파트너'),
             `<section class="code">
-                <p>${e(f.name)} 초대 코드</p>
+                <p>${e(f.name)} 거래 초대 코드</p>
                 <p class="code__value">${f.code}</p>
                 <div class="code__actions">
-                ${btn(icon('share', 'small') + '코드 보내기', on('share', f.code), 'btn--grow btn--small')}
+                ${btn(icon('share', 'small') + '코드 보내기', on('share', f.code, '거래'), 'btn--grow btn--small')}
                 ${btn(icon('refresh', 'small') + '재발급', to('F-02-1'), 'btn--grow btn--small')}</div></section>` +
                 (wait.length
                     ? panel(
@@ -140,16 +194,8 @@
                 ) +
                 panel(
                     '배송기사',
-                    ds
-                        .map(l =>
-                            row(
-                                title(l),
-                                `남은 일감 ${get.jobs(l.user).filter(o => o.factory === f.id).length}곳`,
-                                more(),
-                                to('F-02-2', l.id)
-                            )
-                        )
-                        .join('') || '<p class="u-muted">연결된 기사가 없습니다</p>'
+                    ds.map(d => row(d.user.name, d.text, dutyChip(d), to('F-02-2', d.link))).join('') ||
+                        '<p class="u-muted">연결된 기사가 없습니다</p>'
                 ),
             tabs('F', 'F-02'),
             over
@@ -162,7 +208,7 @@
         F02(
             c,
             sheet(`
-                <h3 class="sheet__title">새 초대 코드를 만들까요?</h3>
+                <h3 class="sheet__title">거래 초대 코드를 새로 만들까요?</h3>
                 <p>
                     지금 코드 ${T.db.factories[me(c).factory].code}은 바로 쓸 수 없게 됩니다. 이미 연결된 파트너는 그대로
                     유지됩니다.
@@ -179,6 +225,7 @@
         const l = get.link(c.p),
             u = get.user(l.user),
             p = u.partner && T.db.partners[u.partner],
+            d = !p && get.driver(u.id, l.factory),
             keys = Object.keys(read(c.f, 'price.')),
             rest = ITEMS.filter(i => !keys.includes(i.id));
         return page(
@@ -186,10 +233,11 @@
             panel(
                 p ? '업체 정보' : '기사 정보',
                 row(u.name, u.phone, btn(icon('phone', 'small') + '전화', on('phone', u.phone), 'btn--small')) +
-                    (p
-                        ? row('주소', `${p.address} ${p.place}`)
-                        : row('남은 일감', '', val(`${get.jobs(u.id).filter(o => o.factory === l.factory).length}곳`)))
+                    (p ? row('주소', `${p.address} ${p.place}`) : row('근무 상태', d.text, dutyChip(d)))
             ) +
+                (d && d.stops.length
+                    ? panel('남은 일감', d.stops.map(x => row(`${x.no}. ${x.name}`, '', val(x.kind))).join(''))
+                    : '') +
                 (p
                     ? panel(
                           '품목별 단가',
@@ -288,18 +336,29 @@
     };
 
     view['F-03'] = c => F03(c);
-    const drivers = o => get.links(o.factory, 'CONNECTED', 'D').map(l => get.user(l.user));
 
     init['F-03-1'] = c => {
-        const o = get.order(c.p),
-            d = drivers(o)[0];
-        return { tab: 'wait', driver: d && d.id, visit: d ? get.jobs(d.id).length + 1 : 1 };
+        const d = get.drivers(get.order(c.p).factory).find(x => x.can);
+        return { tab: 'wait', driver: d && d.user.id, visit: d ? d.left + 1 : 1 };
     };
 
     view['F-03-1'] = c => {
         const o = get.order(c.p),
-            ds = drivers(o),
-            d = c.f.driver && get.user(c.f.driver);
+            ds = get.drivers(o.factory),
+            d = ds.find(x => x.user.id === c.f.driver && x.can);
+        const plan = d
+            ? `
+                  <div class="row">
+                      <div class="row__text">
+                          <p class="row__name">방문 순서</p>
+                          <p class="row__sub">
+                              ${d.stops.map(x => `${x.no} ${e(x.name)} ${x.kind}`).join(', ') || '오늘 첫 일감입니다'}
+                          </p>
+                      </div>
+                      ${count(c, 'visit')}
+                  </div>
+              `
+            : '<p>출근한 기사가 없습니다. 기사에게 연락해 출근을 요청하세요.</p>';
         return F03(
             c,
             sheet(`
@@ -307,23 +366,14 @@
                 ${
                     ds.length
                         ? ds
-                              .map(u =>
-                                  option(u.name, `남은 일감 ${get.jobs(u.id).length}곳`, c.f.driver === u.id, on('driver', u.id))
+                              .map(x =>
+                                  option(x.user.name, x.text, d === x, x.can ? on('driver', x.user.id) : 'disabled', dutyChip(x))
                               )
-                              .join('') +
-                          `
-                              <div class="row">
-                                  <div class="row__text">
-                                      <p class="row__name">방문 순서</p>
-                                      <p class="row__sub">${e(d.name)} 기사의 오늘 일정</p>
-                                  </div>
-                                  ${count(c, 'visit')}
-                              </div>
-                          `
-                        : '<p>연결된 기사가 없습니다. 파트너 화면에서 초대 코드를 보내세요.</p>'
+                              .join('') + plan
+                        : '<p>연결된 기사가 없습니다. 파트너 화면에서 거래 초대 코드를 보내세요.</p>'
                 }
                 <div class="sheet__actions">
-                    ${btn('취소', on('back'), 'btn--grow')}${ds.length ? btn('지정하기', on('assign'), 'btn--primary btn--grow') : ''}
+                    ${btn('취소', on('back'), 'btn--grow')}${d ? btn('지정하기', on('assign'), 'btn--primary btn--grow') : ''}
                 </div>
             `)
         );
@@ -526,11 +576,7 @@
 
     /* 버튼을 눌렀을 때 하는 일. s = 휴대폰 한 대 { uid, screen, p(대상), f(입력값), go, tab, back, toast } */
     Object.assign(act, {
-        share: (s, code) => {
-            if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
-            s.toast(`초대 코드 ${code}를 복사했습니다`);
-        },
-        reissue: s => done(s, T.call('reissue', get.user(s.uid).factory), '새 초대 코드를 만들었습니다', () => s.back()),
+        reissue: s => done(s, T.call('reissue', get.user(s.uid).factory), '거래 초대 코드를 새로 만들었습니다', () => s.back()),
         answer: (s, id, ok) => done(s, T.call('answerLink', id, !!ok), ok ? '연결을 승인했습니다' : '연결을 거절했습니다'),
         addPrice: (s, id) => {
             s.f['price.' + id] = 0;

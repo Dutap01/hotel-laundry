@@ -91,26 +91,109 @@
             clock: 14 * 60 + 33,
             closed: false,
             seq: 8,
-            uidSeq: 10,
+            uidSeq: 20,
             touched: null,
-            factories: { hb: { id: 'hb', name: '한빛세탁', code: 'HB7K2M' }, sr: { id: 'sr', name: '새롬린넨', code: 'SR4N8P' } },
+            factories: {
+                hb: { id: 'hb', name: '한빛세탁', code: 'HB7K2M', staffCode: 'HBS4T9QW' },
+                sr: { id: 'sr', name: '새롬린넨', code: 'SR4N8P', staffCode: 'SRW8K3MN' }
+            },
             partners: {
-                maru: { id: 'maru', name: '호텔 마루', address: '서울 중구 예시로 12', place: '지하 1층 린넨실, 후문 이용' },
-                stay: { id: 'stay', name: '스테이 온', address: '서울 마포구 예시길 8', place: '1층 안내 데스크' },
-                sea: { id: 'sea', name: '바다호텔', address: '서울 용산구 예시로 40', place: '지하 2층 하역장' },
-                may: { id: 'may', name: '오월 스테이', address: '서울 성동구 예시길 5', place: '정문' },
-                dam: { id: 'dam', name: '게스트하우스 담', address: '서울 종로구 예시길 21', place: '마당 창고' }
+                maru: {
+                    id: 'maru',
+                    staffCode: 'MR6XD2PA',
+                    name: '호텔 마루',
+                    address: '서울 중구 예시로 12',
+                    place: '지하 1층 린넨실, 후문 이용'
+                },
+                stay: {
+                    id: 'stay',
+                    staffCode: 'STA7C5YV',
+                    name: '스테이 온',
+                    address: '서울 마포구 예시길 8',
+                    place: '1층 안내 데스크'
+                },
+                sea: {
+                    id: 'sea',
+                    staffCode: 'SEB9H4KT',
+                    name: '바다호텔',
+                    address: '서울 용산구 예시로 40',
+                    place: '지하 2층 하역장'
+                },
+                may: { id: 'may', staffCode: 'MYE3R8UF', name: '오월 스테이', address: '서울 성동구 예시길 5', place: '정문' },
+                dam: {
+                    id: 'dam',
+                    staffCode: 'DAN5W7GJ',
+                    name: '게스트하우스 담',
+                    address: '서울 종로구 예시길 21',
+                    place: '마당 창고'
+                }
             },
             users: {
                 u1: { id: 'u1', role: 'F', name: '윤지호', phone: '010-0000-1000', pw: 'test1234', factory: 'hb', push: true },
                 u2: { id: 'u2', role: 'P', name: '최서윤', phone: '010-0000-3021', pw: 'test1234', partner: 'maru', push: true },
-                u3: { id: 'u3', role: 'D', name: '이하람', phone: '010-0000-2207', pw: 'test1234', push: true },
-                u4: { id: 'u4', role: 'D', name: '강도윤', phone: '010-0000-2210', pw: 'test1234', push: true },
-                u5: { id: 'u5', role: 'D', name: '정민재', phone: '010-0000-1204', pw: 'test1234', push: true },
+                u3: {
+                    id: 'u3',
+                    role: 'D',
+                    name: '이하람',
+                    phone: '010-0000-2207',
+                    pw: 'test1234',
+                    push: true,
+                    duty: 'ON',
+                    dutyAt: '08:30'
+                },
+                u4: {
+                    id: 'u4',
+                    role: 'D',
+                    name: '강도윤',
+                    phone: '010-0000-2210',
+                    pw: 'test1234',
+                    push: true,
+                    duty: 'REST',
+                    dutyAt: '13:40'
+                },
+                u5: {
+                    id: 'u5',
+                    role: 'D',
+                    name: '정민재',
+                    phone: '010-0000-1204',
+                    pw: 'test1234',
+                    push: true,
+                    duty: 'OFF',
+                    dutyAt: ''
+                },
                 u6: { id: 'u6', role: 'P', name: '한지우', phone: '010-0000-3055', pw: 'test1234', partner: 'stay', push: true },
                 u7: { id: 'u7', role: 'P', name: '오세린', phone: '010-0000-3077', pw: 'test1234', partner: 'sea', push: true },
                 u8: { id: 'u8', role: 'P', name: '문가온', phone: '010-0000-3088', pw: 'test1234', partner: 'may', push: true },
-                u9: { id: 'u9', role: 'P', name: '서다온', phone: '010-0000-3099', pw: 'test1234', partner: 'dam', push: true }
+                u9: { id: 'u9', role: 'P', name: '서다온', phone: '010-0000-3099', pw: 'test1234', partner: 'dam', push: true },
+                u10: { id: 'u10', role: 'F', name: '서지안', phone: '010-0000-1001', pw: 'test1234', factory: 'hb', push: true },
+                u11: {
+                    id: 'u11',
+                    role: 'P',
+                    name: '백나래',
+                    phone: '010-0000-3022',
+                    pw: 'test1234',
+                    partner: 'maru',
+                    push: true
+                },
+                u12: {
+                    id: 'u12',
+                    role: 'P',
+                    name: '남도현',
+                    phone: '010-0000-3023',
+                    pw: 'test1234',
+                    push: true,
+                    join: { kind: 'partner', id: 'maru', status: 'PENDING' }
+                },
+                u13: {
+                    id: 'u13',
+                    role: 'D',
+                    name: '조하늘',
+                    phone: '010-0000-2231',
+                    pw: 'test1234',
+                    push: true,
+                    duty: 'OFF',
+                    dutyAt: '12:00'
+                }
             },
             links: [
                 { id: 'l1', factory: 'hb', user: 'u2', status: 'CONNECTED', date: '2025.09.22', prices: { ...std } },
@@ -121,7 +204,8 @@
                 { id: 'l6', factory: 'hb', user: 'u4', status: 'CONNECTED', date: '2025.10.13' },
                 { id: 'l7', factory: 'hb', user: 'u5', status: 'PENDING', date: '2026.12.30' },
                 { id: 'l8', factory: 'sr', user: 'u3', status: 'CONNECTED', date: '2026.12.10' },
-                { id: 'l9', factory: 'sr', user: 'u9', status: 'CONNECTED', date: '2026.12.10', prices: { ...std } }
+                { id: 'l9', factory: 'sr', user: 'u9', status: 'CONNECTED', date: '2026.12.10', prices: { ...std } },
+                { id: 'l10', factory: 'hb', user: 'u13', status: 'CONNECTED', date: '2026.11.02' }
             ],
             orders: [
                 order(
@@ -347,8 +431,26 @@
         link: id => db.links.find(l => l.id === id),
         links: (factory, status, role) =>
             db.links.filter(l => l.factory === factory && l.status === status && (!role || db.users[l.user].role === role)),
-        myLinks: (uid, status) => db.links.filter(l => l.user === uid && (!status || l.status === status)),
+        /* 업체의 연결은 그 업체 직원이 함께 쓴다 */
+        myLinks: (uid, status) => {
+            const p = db.users[uid].partner;
+            return db.links.filter(
+                l => (l.user === uid || (p && db.users[l.user].partner === p)) && (!status || l.status === status)
+            );
+        },
         contact: partner => Object.values(db.users).find(u => u.partner === partner),
+        /* 회사 = { kind: 'factory' | 'partner', id, name, staffCode }. 배송자와 승인 전 직원은 없다 */
+        org: uid => {
+            const u = db.users[uid],
+                kind = u.factory ? 'factory' : u.partner ? 'partner' : '';
+            return kind && { kind, ...(kind === 'factory' ? db.factories : db.partners)[u[kind]] };
+        },
+        staff: org => Object.values(db.users).filter(u => u[org.kind] === org.id && u.pw !== null),
+        joins: org =>
+            Object.values(db.users).filter(
+                u => u.join && u.join.status === 'PENDING' && u.join.kind === org.kind && u.join.id === org.id
+            ),
+        joinOrg: u => (u.join.kind === 'factory' ? db.factories : db.partners)[u.join.id],
         jobs: uid =>
             db.orders
                 .filter(
@@ -357,6 +459,40 @@
                         (['DELIVERY_ASSIGNED', 'DELIVERING'].includes(o.status) && o.delDriver === uid)
                 )
                 .sort((a, b) => a.visit - b.visit),
+        /* 공장이 보는 기사 상태. 근무는 기사가 고르고, 나머지는 맡은 일감에서 나온다.
+           다른 공장의 일은 거래처 이름을 감추고 건수에만 넣는다 */
+        driver: (uid, factory) => {
+            const u = db.users[uid],
+                jobs = get.jobs(uid),
+                run = jobs.find(o => o.status === 'DELIVERING'),
+                issue = db.issues.some(i => i.open && i.type === 'URGENT' && i.by === uid),
+                at = o => (o.factory === factory ? db.partners[o.partner].name : '다른 공장 일');
+            const state = u.duty !== 'ON' ? u.duty : issue ? 'ISSUE' : run ? 'RUN' : jobs.length ? 'BUSY' : 'FREE';
+            const now = run ? `${at(run)} 배송 중` : jobs.length ? `다음 ${at(jobs[0])}` : '맡은 일감 없음';
+            return {
+                user: u,
+                state,
+                can: u.duty !== 'OFF',
+                left: jobs.length,
+                text:
+                    u.duty === 'OFF'
+                        ? u.dutyAt
+                            ? `${u.dutyAt} 퇴근`
+                            : '아직 출근하지 않음'
+                        : jobs.length
+                          ? `${now}, 남은 일감 ${jobs.length}곳`
+                          : now,
+                stops: jobs.map(o => ({ no: o.visit, name: at(o), kind: o.status === 'PICKUP_ASSIGNED' ? '수거' : '배송' }))
+            };
+        },
+        /* 배차하기 좋은 순서: 출근, 휴식, 퇴근. 같으면 남은 일감이 적은 기사부터 */
+        drivers: factory => {
+            const rank = d => ({ REST: 1, ISSUE: 2, OFF: 3 })[d.state] || 0;
+            return get
+                .links(factory, 'CONNECTED', 'D')
+                .map(l => ({ ...get.driver(l.user, factory), link: l.id }))
+                .sort((a, b) => rank(a) - rank(b) || a.left - b.left);
+        },
         doneJobs: uid => db.orders.filter(o => (o.pickDriver === uid && sum(o.pick)) || (o.delDriver === uid && sum(o.del))),
         issue: id => db.issues.find(i => i.id === id),
         openIssues: factory =>
@@ -410,20 +546,63 @@
 
     const pushFactory = (factory, ...a) =>
         Object.values(db.users)
-            .filter(u => u.factory === factory)
+            .filter(u => u.factory === factory && u.pw !== null)
+            .forEach(u => push(u.id, ...a));
+    const pushPartner = (partner, ...a) =>
+        Object.values(db.users)
+            .filter(u => u.partner === partner && u.pw !== null)
             .forEach(u => push(u.id, ...a));
     const log = (o, text) => {
         o.history.push([time(), text]);
         db.touched = o.id;
     };
 
-    const newCode = () => {
+    /* 거래 초대 코드는 6자리, 직원 초대 코드는 8자리. 길이가 달라 서로 바꿔 쓸 수 없다 */
+    const orgs = () => [...Object.values(db.factories), ...Object.values(db.partners)];
+    const newCode = size => {
         const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
         let c;
         do {
-            c = Array.from({ length: 6 }, () => abc[Math.floor(Math.random() * abc.length)]).join('');
-        } while (Object.values(db.factories).some(f => f.code === c));
+            c = Array.from({ length: size }, () => abc[Math.floor(Math.random() * abc.length)]).join('');
+        } while (orgs().some(o => o.code === c || o.staffCode === c));
         return c;
+    };
+
+    /* 직원 초대 코드로 회사를 찾는다 */
+    const staffOrg = code => {
+        const own = list => Object.values(list).find(o => o.staffCode === code.toUpperCase());
+        const f = own(db.factories),
+            p = own(db.partners);
+        return f ? { kind: 'factory', org: f } : p ? { kind: 'partner', org: p } : null;
+    };
+    const checkStaffCode = (role, code) => {
+        const found = staffOrg(code);
+        if (Object.values(db.factories).some(f => f.code === code.toUpperCase()))
+            return { fail: '거래처용 코드입니다. 회사 동료에게 여덟 자리 직원 초대 코드를 받으세요' };
+        if (!found) return { fail: '사용할 수 없는 코드입니다. 회사 동료에게 새 코드를 물어보세요' };
+        if (found.kind !== (role === 'F' ? 'factory' : 'partner')) return { fail: '고른 직종에서 쓸 수 없는 코드입니다' };
+        return null;
+    };
+    const askJoin = (u, code) => {
+        const { kind, org } = staffOrg(code);
+        u.join = { kind, id: org.id, status: 'PENDING' };
+        (kind === 'factory' ? pushFactory : pushPartner)(
+            org.id,
+            '직원 가입 요청이 있습니다',
+            `${u.name}님의 요청을 확인하세요.`,
+            ['C-04']
+        );
+        return u;
+    };
+    /* 업체 직원이 나가면 그 직원 이름으로 된 공장 연결을 남은 직원에게 넘긴다 */
+    const handOver = u => {
+        const next = Object.values(db.users).find(x => x.id !== u.id && u.partner && x.partner === u.partner && x.pw !== null);
+        if (next)
+            db.links
+                .filter(l => l.user === u.id)
+                .forEach(l => {
+                    l.user = next.id;
+                });
     };
 
     /* 모든 동작은 성공하면 값, 실패하면 { fail: '사유' } 를 돌려준다 */
@@ -435,14 +614,23 @@
         signup: f => {
             if (Object.values(db.users).some(u => u.phone.replace(/\D/g, '') === f.phone.replace(/\D/g, '')))
                 return { fail: '이미 가입한 번호입니다' };
+            if (f.join) {
+                const wrong = checkStaffCode(f.role, f.code);
+                if (wrong) return { ...wrong, key: 'code' };
+            }
             const id = 'u' + db.uidSeq++;
             const u = { id, role: f.role, name: f.name, phone: f.phone, pw: f.pw, push: true };
+            if (f.role === 'D') Object.assign(u, { duty: 'OFF', dutyAt: '' });
+            if (f.join) {
+                db.users[id] = u;
+                return askJoin(u, f.code);
+            }
             if (f.role === 'F') {
-                db.factories[id] = { id, name: f.company, code: newCode() };
+                db.factories[id] = { id, name: f.company, code: newCode(6), staffCode: newCode(8) };
                 u.factory = id;
             }
             if (f.role === 'P') {
-                db.partners[id] = { id, name: f.company, address: f.address, place: '' };
+                db.partners[id] = { id, name: f.company, address: f.address, place: '', staffCode: newCode(8) };
                 u.partner = id;
             }
             db.users[id] = u;
@@ -450,12 +638,13 @@
         },
         connect: (uid, code) => {
             const f = Object.values(db.factories).find(x => x.code === code.toUpperCase());
+            if (!f && staffOrg(code)) return { fail: '직원 초대 코드입니다. 공장에 여섯 자리 거래 초대 코드를 물어보세요' };
             if (!f) return { fail: '사용할 수 없는 코드입니다. 공장에 새 코드를 물어보세요' };
-            const old = db.links.find(l => l.user === uid && l.factory === f.id);
+            const old = get.myLinks(uid).find(l => l.factory === f.id);
             if (old && old.status === 'CONNECTED') return { fail: `${f.name}과 이미 연결되어 있습니다` };
             if (old && old.status === 'PENDING') return old;
             const u = db.users[uid];
-            const link = old || { id: 'l' + (db.links.length + 1), factory: f.id, user: uid, prices: {} };
+            const link = old || { id: 'l' + db.uidSeq++, factory: f.id, user: uid, prices: {} };
             link.status = 'PENDING';
             link.date = '2026.12.30';
             if (!old) db.links.push(link);
@@ -476,8 +665,8 @@
             l.status = ok ? 'CONNECTED' : 'REJECTED';
             const u = db.users[l.user],
                 f = db.factories[l.factory];
-            push(
-                u.id,
+            (u.partner ? pushPartner : push)(
+                u.partner || u.id,
                 ok ? `${f.name}과 연결되었습니다` : `${f.name}과 연결되지 않았습니다`,
                 ok ? '이제 일감과 주문을 볼 수 있습니다.' : '공장에 확인한 뒤 다시 요청하세요.',
                 [ok ? (u.role === 'D' ? 'D-01' : 'P-01') : 'C-02']
@@ -504,7 +693,7 @@
             return true;
         },
         reissue: factory => {
-            db.factories[factory].code = newCode();
+            db.factories[factory].code = newCode(6);
             return true;
         },
         prices: (id, prices) => {
@@ -554,6 +743,7 @@
                 before = pickup ? o.pickDriver : o.delDriver;
             if (!pickup && !['READY', 'DELIVERY_ASSIGNED', 'DELIVERING'].includes(o.status))
                 return { fail: '지금은 기사를 지정할 수 없습니다' };
+            if (!driver || db.users[driver].duty === 'OFF') return { fail: '퇴근한 기사는 지정할 수 없습니다' };
             if (pickup) {
                 o.pickDriver = driver;
                 o.status = 'PICKUP_ASSIGNED';
@@ -579,9 +769,7 @@
             const o = get.order(id);
             Object.assign(o, { pick: clean(qty), soil, pickPhotos: photos, pickNote: note, status: 'WASHING' });
             log(o, `${db.users[o.pickDriver].name} 수거 완료`);
-            push(get.contact(o.partner).id, '세탁물을 수거했습니다', `${db.factories[o.factory].name}에서 세탁을 시작합니다.`, [
-                'P-01'
-            ]);
+            pushPartner(o.partner, '세탁물을 수거했습니다', `${db.factories[o.factory].name}에서 세탁을 시작합니다.`, ['P-01']);
             pushFactory(o.factory, '수거가 끝났습니다', `${db.partners[o.partner].name} ${id}`, ['F-04', id]);
             return true;
         },
@@ -595,8 +783,8 @@
             const o = get.order(id);
             o.status = 'DELIVERING';
             log(o, `${db.users[o.delDriver].name} 배송 출발`);
-            push(
-                get.contact(o.partner).id,
+            pushPartner(
+                o.partner,
                 '배송을 출발했습니다',
                 `${db.users[o.delDriver].name} 기사가 ${db.partners[o.partner].name}로 가고 있습니다.`,
                 ['P-01']
@@ -610,21 +798,21 @@
             const o = get.order(id);
             Object.assign(o, { del: clean(qty), delPhotos: photos, sign, signer, status: 'DELIVERED' });
             log(o, `${db.users[o.delDriver].name} 배송 완료`);
-            push(get.contact(o.partner).id, '배송 검수가 필요합니다', '사진과 수량을 확인하고 승인하세요.', ['P-03', id]);
+            pushPartner(o.partner, '배송 검수가 필요합니다', '사진과 수량을 확인하고 승인하세요.', ['P-03', id]);
             pushFactory(o.factory, '배송이 끝났습니다', `${db.partners[o.partner].name} ${id}, 검수 대기`, ['F-04', id]);
             return true;
         },
-        approve: id => {
+        approve: (id, uid) => {
             const o = get.order(id);
             o.status = 'APPROVED';
-            log(o, `${get.contact(o.partner).name} 승인`);
+            log(o, `${db.users[uid].name} 승인`);
             pushFactory(o.factory, '배송이 승인되었습니다', `${db.partners[o.partner].name} ${id}, 정산에 포함됩니다.`, ['F-05']);
             return true;
         },
-        dispute: (id, kind, content) => {
+        dispute: (id, uid, kind, content) => {
             if (content.trim().length < 5) return { fail: '내용을 5자 이상 적어 주세요' };
             const o = get.order(id),
-                u = get.contact(o.partner);
+                u = db.users[uid];
             o.status = 'DISPUTED';
             log(o, `${u.name} 이의 제기`);
             const i = {
@@ -656,7 +844,7 @@
                 o.status = 'DELIVERED';
                 o.answer = answer;
                 log(o, `공장 확인, 다시 검수 요청${before ? ` (${before})` : ''}`);
-                push(get.contact(o.partner).id, '다시 검수해 주세요', answer, ['P-03', o.id]);
+                pushPartner(o.partner, '다시 검수해 주세요', answer, ['P-03', o.id]);
             } else {
                 log(o, `긴급 이슈 처리: ${answer}`);
                 push(i.by, '공장이 이슈를 확인했습니다', answer, ['D-01']);
@@ -697,12 +885,53 @@
                 qty: { ...b.qty },
                 prices: { ...b.prices }
             };
-            push(
-                get.contact(partner).id,
+            pushPartner(
+                partner,
                 `${Number(month.slice(5))}월 정산서가 도착했습니다`,
                 `${db.factories[factory].name}이 정산서를 발행했습니다.`,
                 ['P-04', month]
             );
+            return true;
+        },
+        joinStaff: (uid, code) => checkStaffCode(db.users[uid].role, code) || askJoin(db.users[uid], code),
+        cancelJoin: uid => {
+            delete db.users[uid].join;
+            return true;
+        },
+        /* by = 승인하는 직원. 자기 회사의 요청만 처리할 수 있다 */
+        answerJoin: (by, uid, ok) => {
+            const org = get.org(by),
+                u = db.users[uid];
+            if (!get.joins(org).includes(u)) return { fail: '이미 처리한 요청입니다' };
+            u.join.status = ok ? 'DONE' : 'REJECTED';
+            if (ok) u[org.kind] = org.id;
+            push(
+                uid,
+                ok ? `${org.name} 직원으로 승인되었습니다` : `${org.name}에서 요청을 거절했습니다`,
+                ok ? '이제 회사의 주문을 함께 볼 수 있습니다.' : '회사 동료에게 확인하세요.',
+                [ok ? (org.kind === 'factory' ? 'F-01' : 'P-01') : 'C-02']
+            );
+            return true;
+        },
+        removeStaff: (by, uid) => {
+            const org = get.org(by),
+                u = db.users[uid];
+            if (by === uid || u[org.kind] !== org.id) return { fail: '내보낼 수 없는 직원입니다' };
+            handOver(u);
+            delete u[org.kind];
+            u.join = { kind: org.kind, id: org.id, status: 'REMOVED' };
+            return true;
+        },
+        reissueStaff: by => {
+            const org = get.org(by);
+            (org.kind === 'factory' ? db.factories : db.partners)[org.id].staffCode = newCode(8);
+            return true;
+        },
+        /* 기사가 직접 고르는 근무 상태: ON 출근, REST 휴식, OFF 퇴근 */
+        duty: (uid, state) => {
+            const n = get.jobs(uid).length;
+            if (state === 'OFF' && n) return { fail: `남은 일감 ${n}곳을 마치거나 공장에 기사 변경을 요청하세요` };
+            Object.assign(db.users[uid], { duty: state, dutyAt: time() });
             return true;
         },
         profile: (uid, patch) => {
@@ -710,11 +939,18 @@
             return true;
         },
         leave: uid => {
-            const u = db.users[uid];
-            if (u.partner && db.orders.some(o => o.partner === u.partner && !['APPROVED', 'CANCELED'].includes(o.status)))
+            const u = db.users[uid],
+                org = get.org(uid),
+                alone = org && get.staff(org).length === 1;
+            if (
+                alone &&
+                u.partner &&
+                db.orders.some(o => o.partner === u.partner && !['APPROVED', 'CANCELED'].includes(o.status))
+            )
                 return { fail: '진행 중인 주문이 있어 탈퇴할 수 없습니다' };
             if (u.role === 'D' && get.jobs(uid).length) return { fail: '남은 일감이 있어 탈퇴할 수 없습니다' };
-            if (u.role === 'F') return { fail: '연결된 파트너가 있어 탈퇴할 수 없습니다' };
+            if (alone && u.factory) return { fail: '다른 직원이 없어 탈퇴할 수 없습니다' };
+            if (!alone) handOver(u);
             u.pw = null;
             return true;
         },

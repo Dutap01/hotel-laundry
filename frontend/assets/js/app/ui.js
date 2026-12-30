@@ -148,6 +148,7 @@ ${e(c.f[key])}</textarea>
                               placeholder="${e(o.hint)}"
                               value="${e(c.f[key])}"
                               autocomplete="off"
+                              ${o.code ? 'data-code maxlength="9" autocapitalize="characters"' : ''}
                           />
                       `
             }
@@ -168,13 +169,24 @@ ${e(c.f[key])}</textarea>
             <button type="button" class="count__btn" aria-label="늘리기" ${on('step', key, 1)}>${icon('plus', 'small')}</button>
         </div>
     `;
-    const option = (name, sub, sel, at) => `
+    /* 기사 상태 표시 */
+    const DUTY = {
+        FREE: ['대기 중', 'done'],
+        BUSY: ['일감 있음'],
+        RUN: ['배송 중'],
+        REST: ['휴식'],
+        OFF: ['퇴근'],
+        ISSUE: ['이슈 발생', 'action']
+    };
+    const dutyChip = d => chip(...DUTY[d.state]);
+    const option = (name, sub, sel, at, side = '') => `
         <button type="button" class="option${sel ? ' is-selected' : ''}" aria-pressed="${!!sel}" ${at}>
             <span class="option__text">
                 <span class="option__name">${e(name)}</span>
                 <br />
                 <span class="option__sub">${e(sub)}</span>
             </span>
+            ${side}
             <span class="option__mark">${icon('check')}</span>
         </button>
     `;
@@ -285,10 +297,18 @@ ${e(c.f[key])}</textarea>
     `;
     const steps = o => `
         <ol class="steps">
-            ${o.history.map(([t, s]) => `<li class="steps__item">
-                <span class="steps__time">${t}</span><span>${e(s)}</span></li>`).join('')}
-                ${o.status === 'APPROVED' || o.status === 'CANCELED' ? '' : `<li class="steps__item is-next">
-                <span class="steps__time">지금</span><span>${LABEL[o.status]}</span></li>`}
+            ${o.history
+                .map(
+                    ([t, s]) => `<li class="steps__item">
+                <span class="steps__time">${t}</span><span>${e(s)}</span></li>`
+                )
+                .join('')}
+                ${
+                    o.status === 'APPROVED' || o.status === 'CANCELED'
+                        ? ''
+                        : `<li class="steps__item is-next">
+                <span class="steps__time">지금</span><span>${LABEL[o.status]}</span></li>`
+                }
         </ol>
     `;
 
@@ -317,16 +337,24 @@ ${e(c.f[key])}</textarea>
             o.pick[k] == null ? 0 : (o.pick[k] !== (o.req[k] || 0) && !T.sum(o.del) ? '!' : '') + o.pick[k],
             (o.del[k] || 0) !== (o.pick[k] || 0) ? '!' + (o.del[k] || 0) : o.del[k]
         ]);
+    /* 회사에 아직 들어가지 못한 직원은 코드 입력이나 승인 대기로 간다 */
+    const noOrg = u => u.role !== 'D' && !u.factory && !u.partner;
+    /* 직원 코드는 네 자리씩 끊어 보여 준다 */
+    const staffCode = t => `${t.slice(0, 4)}-${t.slice(4)}`;
     const homeOf = u =>
-        u.role === 'F'
-            ? 'F-01'
-            : get.myLinks(u.id, 'CONNECTED').length
-              ? u.role === 'D'
-                  ? 'D-01'
-                  : 'P-01'
-              : get.myLinks(u.id, 'PENDING').length
+        noOrg(u)
+            ? u.join && u.join.status === 'PENDING'
                 ? 'C-02-1'
-                : 'C-02';
+                : 'C-02'
+            : u.role === 'F'
+              ? 'F-01'
+              : get.myLinks(u.id, 'CONNECTED').length
+                ? u.role === 'D'
+                    ? 'D-01'
+                    : 'P-01'
+                : get.myLinks(u.id, 'PENDING').length
+                  ? 'C-02-1'
+                  : 'C-02';
 
     /* 정산 기간: 연도를 넘기고, 월별이면 달을 고른다. c.f = { year, month: '2026-12', by: 'month' | 'year' } */
     const ym = k => `${k.slice(0, 4)}년 ${Number(k.slice(5))}월`,
@@ -404,10 +432,63 @@ ${e(c.f[key])}</textarea>
         act: {},
         home: homeOf,
         ui: {
-            e, won, num, P, icon, on, to, btn, chip, top, root, TABS, tabs, page, foot, sheet, stripe, ticket, row, val,
-            more, input, choose, count, option, segment, panel, table, notice, empty, drawing, photo, photos, sign, steps,
-            me, partner, factory, qtyOf, words, last, isPickup, fill, read, compare, homeOf, ym, mon, period, picker,
-            amount, sumOf, lines, done
+            e,
+            won,
+            num,
+            P,
+            icon,
+            on,
+            to,
+            btn,
+            chip,
+            top,
+            root,
+            TABS,
+            tabs,
+            page,
+            foot,
+            sheet,
+            stripe,
+            ticket,
+            row,
+            val,
+            more,
+            input,
+            choose,
+            count,
+            option,
+            segment,
+            panel,
+            table,
+            notice,
+            empty,
+            drawing,
+            photo,
+            photos,
+            sign,
+            steps,
+            me,
+            partner,
+            factory,
+            qtyOf,
+            words,
+            last,
+            isPickup,
+            fill,
+            read,
+            compare,
+            homeOf,
+            noOrg,
+            staffCode,
+            dutyChip,
+            ym,
+            mon,
+            period,
+            picker,
+            amount,
+            sumOf,
+            lines,
+            done
         }
     };
 })();
