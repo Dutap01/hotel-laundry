@@ -1,0 +1,26 @@
+/* 화면 배치. 부품을 놓는 위치 · 간격만 적는다 */
+.layout { display: flex; flex-direction: column; position: relative; width: 100%; height: 100%; background: var(--color-bg);
+    .layout__body { display: flex; flex-direction: column; gap: var(--sp-3); flex: 1; min-height: 0; padding: var(--sp-2) var(--sp-4) var(--sp-5); overflow-y: auto; scrollbar-width: none; }
+    .layout__foot { display: flex; gap: var(--sp-2); flex: none; width: 100%; padding: var(--sp-3) var(--sp-4); border-top: 0.1rem solid var(--color-line); background: var(--color-surface); }
+    .layout__line { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); width: 100%; }
+    .layout__heading { padding-top: var(--sp-2); font-size: var(--fs-lead); font-weight: 700; }
+}
+
+.page-start { display: flex; flex-direction: column; justify-content: center; gap: var(--sp-4); flex: 1; min-height: 0; padding: var(--sp-4);
+    .page-start__brand { display: flex; flex-direction: column; gap: var(--sp-3); padding-bottom: var(--sp-5); }
+    .page-start__name { font-size: var(--fs-title); font-weight: 700; line-height: 1.3; }
+}
+
+.page-wait { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-4); flex: 1; min-height: 0; padding: var(--sp-6); text-align: center;
+    .page-wait__title { font-size: var(--fs-head); font-weight: 700; line-height: 1.35; }
+}
+
+.page-today { border-bottom: 0.3rem solid var(--color-brass); display: flex; flex-direction: column; gap: var(--sp-3); width: 100%; padding: var(--sp-4); border-radius: var(--radius); background: var(--color-primary); color: var(--color-on-primary);
+    .page-today__pair { display: flex; gap: var(--sp-4); }
+    .page-today__item { flex: 1; }
+    .page-today__num { font-size: var(--fs-title); font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+}
+
+.page-lock { display: flex; flex-direction: column; gap: var(--sp-3); flex: 1; min-height: 0; padding: var(--sp-8) var(--sp-3); overflow: hidden;
+    .page-lock__clock { padding: var(--sp-4) 0; font-size: 6.4rem; font-weight: 600; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; }
+}

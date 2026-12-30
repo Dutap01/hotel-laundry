@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>화면명세서 - 호텔 세탁 수거 배송 관리 앱</title>
+<link rel="stylesheet" href="css/common.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/doc.css">
+</head>
+<body>
+<!-- 직접 고치지 않는다. 화면은 js/spec.js, 모양은 css 를 고친다 -->
+<header class="doc-bar">
+    <p class="doc-bar__title">호텔 세탁 화면명세서</p>
+    <div class="doc-bar__set">
+        <button type="button" class="doc-bar__btn" data-os="both">두 기종</button>
+        <button type="button" class="doc-bar__btn" data-os="android">Android</button>
+        <button type="button" class="doc-bar__btn" data-os="ios">iPhone</button>
+    </div>
+    <select class="doc-bar__select" id="pick" aria-label="화면 선택"></select>
+    <button type="button" class="doc-bar__btn" id="all">전체 보기</button>
+    <button type="button" class="doc-bar__btn" id="zoom" title="100%로 보기">100%</button>
+    <button type="button" class="doc-bar__btn" id="hand">손</button>
+    <div class="doc-bar__set">
+        <button type="button" class="doc-bar__btn" data-theme-set="light">라이트</button>
+        <button type="button" class="doc-bar__btn" data-theme-set="dark">다크</button>
+    </div>
+    <button type="button" class="doc-bar__btn doc-bar__btn--main" data-start="C-01">눌러 보기</button>
+</header>
+<main class="doc" id="view"><div class="doc__world" id="world"></div></main>
+<p class="doc-help">끌기로 이동, Ctrl+휠로 확대, 두 번 클릭하면 화면 맞춤, 1 전체, 0 100%</p>
+<section class="doc-try" id="try" aria-label="눌러 보기">
+    <div class="doc-try__bar">
+        <button type="button" class="doc-bar__btn" id="tryBack">이전 화면</button>
+        <p class="doc-try__name" id="tryName"></p>
+        <button type="button" class="btn btn--small" data-start="F-01">공장</button>
+        <button type="button" class="btn btn--small" data-start="D-01">배송자</button>
+        <button type="button" class="btn btn--small" data-start="P-01">업체</button>
+        <button type="button" class="btn btn--small btn--primary" id="tryClose">닫기</button>
+    </div>
+    <div class="doc-try__stage" id="tryStage"></div>
+</section>
+<script src="js/spec.js"></script>
+<script src="js/canvas.js"></script>
+</body>
+</html>

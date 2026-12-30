@@ -1,0 +1,71 @@
+/* 토큰 · 초기화 · 글꼴 · 유틸. 색 · 간격 · 글자 크기 값은 여기에만 적는다 (1rem = 10px) */
+@font-face {
+    font-family: "Pretendard"; font-weight: 400; font-display: swap;
+    src: local("Pretendard Regular"), url("fonts/Pretendard-Regular.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Pretendard"; font-weight: 600; font-display: swap;
+    src: local("Pretendard SemiBold"), url("fonts/Pretendard-SemiBold.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Pretendard"; font-weight: 700; font-display: swap;
+    src: local("Pretendard Bold"), url("fonts/Pretendard-Bold.woff2") format("woff2");
+}
+
+:root {
+    --font-base: "Pretendard", "Malgun Gothic", sans-serif;
+
+    --color-bg: #f3f5f7;            /* 바탕 */
+    --color-surface: #ffffff;       /* 흰 린넨 */
+    --color-sunken: #f7f8fa;        /* 입력 칸 */
+    --color-ink: #17202f;           /* 본문 */
+    --color-muted: #5e6877;         /* 보조 글자 */
+    --color-line: #e0e4ea;          /* 선 */
+    --color-primary: #14284b;       /* 짙은 남색 */
+    --color-on-primary: #ffffff;
+    --color-brass: #a88750;         /* 가는 황동색 선. 글자에는 쓰지 않는다 */
+    --color-stripe: #d7dde6;        /* 아직 채워지지 않은 줄무늬 */
+    --color-soft: #e9edf3;          /* 남색의 옅은 면 */
+    --color-action: #9b2f2a;        /* 처리가 필요한 곳(석류색) */
+    --color-action-soft: #f8ebe9;
+    --color-done: #2c6349;
+    --color-done-soft: #e5f0ea;
+    --color-scrim: rgb(14 24 43 / 55%);
+
+    --sp-1: 0.4rem; --sp-2: 0.8rem; --sp-3: 1.2rem; --sp-4: 1.6rem;
+    --sp-5: 2rem; --sp-6: 2.4rem; --sp-8: 3.2rem;
+
+    --fs-small: 1.3rem; --fs-body: 1.5rem; --fs-lead: 1.7rem;
+    --fs-head: 2rem; --fs-title: 2.6rem; --fs-code: 3.4rem;
+
+    --radius-s: 0.4rem; --radius: 0.6rem; --radius-l: 1.6rem;
+    --time: 0.18s;
+}
+
+:root[data-theme="dark"] {
+    --color-bg: #0d1420; --color-surface: #162032; --color-sunken: #101828;
+    --color-ink: #edf0f5; --color-muted: #a5afbf; --color-line: #2a364b;
+    --color-primary: #c3d2ea; --color-on-primary: #111d33; --color-brass: #c9a86c;
+    --color-stripe: #34425a; --color-soft: #223049;
+    --color-action: #f09a90; --color-action-soft: #3d2324;
+    --color-done: #8fcbab; --color-done-soft: #1c3529;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; font-size: 62.5%; }
+body { height: 100%; font-family: var(--font-base); font-size: var(--fs-body); line-height: 1.5; color: var(--color-ink); word-break: keep-all; overflow-wrap: anywhere; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; text-align: inherit; }
+ul, ol { list-style: none; }
+:focus-visible { outline: 0.2rem solid var(--color-action); outline-offset: 0.2rem; }
+
+.u-num { font-variant-numeric: tabular-nums; }
+.u-muted { color: var(--color-muted); }
+.u-small { font-size: var(--fs-small); }
+.u-strong { font-weight: 700; }
+.u-center { text-align: center; }
+.u-action { color: var(--color-action); }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none; transition: none; }
+}
