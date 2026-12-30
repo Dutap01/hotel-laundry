@@ -18,6 +18,8 @@
         minus: '<path d="M5 12h14"/>',
         back: '<path d="M20 12H4M10 6l-6 6 6 6"/>',
         chevron: '<path d="M15 5l-7 7 7 7"/>',
+        down: '<path d="M5 9l7 7 7-7"/>',
+        up: '<path d="M5 15l7-7 7 7"/>',
         next: '<path d="M9 5l7 7-7 7"/>',
         check: '<path d="M5 12.500l5 5L19 7"/>',
         close: '<path d="M6 6l12 12M18 6L6 18"/>',
@@ -357,54 +359,65 @@ ${e(c.f[key])}</textarea>
         return waits ? 'C-02-1' : 'C-02';
     };
 
-    /* 정산 기간: 연도를 넘기고, 월별이면 달을 고른다. c.f = { year, month: '2026-12', by: 'month' | 'year' } */
+    /* 정산 기간. 월별은 한 줄로 보여 주고, 화살표로 한 달씩 넘기거나 달 이름을 눌러 펼쳐 고른다.
+       c.f = { month: '2026-12', by: 'month' | 'year', open: 펼침, year: 연도별에서 보는 해, 펼친 달력의 해 } */
     const ym = k => `${k.slice(0, 4)}년 ${Number(k.slice(5))}월`,
         mon = k => `${Number(k.slice(5))}월`;
-    const period = k => ({ year: Number(k.slice(0, 4)), month: k, by: 'month' });
-    const picker = c => {
-        const years = get.years(),
-            has = get.months(c.f.year),
-            y = c.f.year,
-            arrow = (n, i, label) => `
-                <button
-                    type="button"
-                    class="period__arrow"
-                    aria-label="${label}"
-                    ${years.includes(y + n) ? '' : ' disabled'}${on('year', y + n)}
-                >
-                    ${icon(i)}
+    const period = k => ({ year: Number(k.slice(0, 4)), month: k, by: 'month', open: '' });
+    const periodArrow = (mark, label, at) => `
+        <button type="button" class="period__arrow" aria-label="${label}" ${at || 'disabled'}>${icon(mark)}</button>
+    `;
+    const yearBar = y => {
+        const go = n => get.years().includes(n) && on('year', n);
+        return `
+            <div class="period__bar">
+                ${periodArrow('chevron', '이전 연도', go(y - 1))}
+                <p class="period__name">${y}년</p>
+                ${periodArrow('next', '다음 연도', go(y + 1))}
+            </div>
+        `;
+    };
+    const monthBar = f => {
+        const all = get.years().flatMap(get.months),
+            at = all.indexOf(f.month),
+            go = k => k && on('month', k);
+        return `
+            <div class="period__bar">
+                ${periodArrow('chevron', '이전 달', go(all[at - 1]))}
+                <button type="button" class="period__name" aria-expanded="${!!f.open}" ${on('openMonths')}>
+                    ${ym(f.month)}${icon(f.open ? 'up' : 'down', 'small')}
                 </button>
-            `;
-        const grid = Array.from({ length: 12 }, (x, i) => {
-            const k = `${y}-${String(i + 1).padStart(2, '0')}`;
+                ${periodArrow('next', '다음 달', go(all[at + 1]))}
+            </div>
+        `;
+    };
+    const monthGrid = f => {
+        const has = get.months(f.year);
+        const cells = Array.from({ length: 12 }, (x, i) => {
+            const k = `${f.year}-${String(i + 1).padStart(2, '0')}`;
             return `
                 <button
                     type="button"
-                    class="period__month${k === c.f.month ? ' is-selected' : ''}"
-                    aria-pressed="${k === c.f.month}"
-                    ${has.includes(k) ? '' : ' disabled'}${on('month', k)}
+                    class="period__month${k === f.month ? ' is-selected' : ''}"
+                    aria-pressed="${k === f.month}"
+                    ${has.includes(k) ? on('month', k) : 'disabled'}
                 >
                     ${i + 1}월
                 </button>
             `;
-        }).join('');
-        return (
-            segment(c, 'by', [
-                ['month', '월별'],
-                ['year', '연도별']
-            ]) +
-            `
-                <div class="period">
-                    <div class="period__year">
-                        ${arrow(-1, 'chevron', '이전 연도')}
-                        <p class="period__name">${y}년</p>
-                        ${arrow(1, 'next', '다음 연도')}
-                    </div>
-                    ${c.f.by === 'month' ? `<div class="period__grid">${grid}</div>` : ''}
-                </div>
-            `
-        );
+        });
+        return `<div class="period__drop">${yearBar(f.year)}<div class="period__grid">${cells.join('')}</div></div>`;
     };
+    const picker = c =>
+        segment(c, 'by', [
+            ['month', '월별'],
+            ['year', '연도별']
+        ]) +
+        `
+            <div class="period">
+                ${c.f.by === 'year' ? yearBar(c.f.year) : monthBar(c.f) + (c.f.open ? monthGrid(c.f) : '')}
+            </div>
+        `;
 
     const amount = (label, n, sub) => `
         <section class="page-today">

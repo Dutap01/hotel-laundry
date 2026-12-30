@@ -205,13 +205,18 @@
               )
             : P03(c);
 
-    init['P-04'] = c => period(c.p || '2026-11');
+    init['P-04'] = c => period(c.p || T.NOW);
 
     view['P-04'] = c => {
         const p = me(c).partner,
             fs = get.myLinks(c.uid, 'CONNECTED').map(l => l.factory),
             of = m => fs.map(f => ({ f: T.db.factories[f], b: get.bill(f, p, m) })).filter(x => x.b.issued),
-            k = c.f.month;
+            k = c.f.month,
+            latest = get
+                .years()
+                .flatMap(get.months)
+                .filter(m => m < k && of(m).length)
+                .pop();
         if (c.f.by === 'year') {
             const rows = get
                     .months(c.f.year)
@@ -264,7 +269,12 @@
                             amount(`${e(x.f.name)} ${ym(k)} 청구 금액`, x.b.total) +
                             panel('품목별 내역', lines(x.b) + `<p class="u-small u-muted">${x.b.issued} 발행, 부가세 별도</p>`)
                     )
-                    .join('') || empty(`${ym(k)} 정산서가 아직 없습니다`, '공장이 발행하면 알림으로 알려 드립니다.')),
+                    .join('') ||
+                    empty(
+                        `${ym(k)} 정산서가 아직 없습니다`,
+                        '공장이 발행하면 알림으로 알려 드립니다.',
+                        latest ? btn(`${ym(latest)} 정산서 보기`, on('month', latest), 'btn--primary') : ''
+                    )),
             tabs('P', 'P-04')
         );
     };

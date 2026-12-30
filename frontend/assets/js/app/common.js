@@ -488,11 +488,16 @@
                 s.tab('C-01');
             }),
         phone: (s, n) => s.toast(`${n}로 전화를 겁니다`),
+        openMonths: s => {
+            Object.assign(s.f, { open: s.f.open ? '' : 'Y', year: Number(s.f.month.slice(0, 4)) });
+            s.draw();
+        },
+        /* 연도별에서는 달도 그 해로 맞추고, 펼친 달력에서는 해만 넘긴다 */
         year: (s, y) => {
             const ks = get.months(y),
                 same = `${y}-${s.f.month.slice(5)}`;
             s.f.year = Number(y);
-            s.f.month = ks.includes(same) ? same : ks[ks.length - 1];
+            if (s.f.by === 'year') s.f.month = ks.includes(same) ? same : ks[ks.length - 1];
             s.draw();
         },
         month: (s, k) => {
