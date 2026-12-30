@@ -1,0 +1,16 @@
+# AI 설정 · 작업 기록
+CLAUDE.md
+AGENTS.md
+GEMINI.md
+memory.md
+.claude/
+# 비밀 값
+.env
+*.key
+*.pem
+# 빌드 결과
+node_modules/
+dist/
+build/
+.gradle/
+*.tsbuildinfo
