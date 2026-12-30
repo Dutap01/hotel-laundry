@@ -50,7 +50,7 @@
 }
 .doc-edge { path { opacity: var(--fade); fill: none; stroke: var(--color-muted); stroke-width: var(--edge); stroke-dasharray: calc(var(--edge) * 5) calc(var(--edge) * 4); }
     text { opacity: var(--name); font-size: var(--label); font-weight: 700; text-anchor: middle; fill: var(--color-muted); stroke: var(--color-stripe); stroke-width: 7px; paint-order: stroke; }
-    &.doc-edge--order { path { stroke: var(--color-brass); } }
+    &.doc-edge--order { path { opacity: var(--fade-order); stroke: var(--color-brass); } }
     &.is-hot { path { opacity: 1; stroke: var(--color-action); stroke-width: calc(var(--edge) * 1.8); stroke-dasharray: none; } text { opacity: 1; fill: var(--color-action); } }
 }
 .doc-arrow { fill: var(--color-muted);
