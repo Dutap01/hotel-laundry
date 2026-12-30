@@ -21,13 +21,20 @@
     .doc-side__count { color: var(--color-muted); font-variant-numeric: tabular-nums; }
     .doc-side__item.is-hot { background: var(--color-soft); }
 }
-.doc-help { position: absolute; z-index: 10; right: 16px; bottom: 16px; padding: 10px 14px; border: 1px solid var(--color-line); border-radius: 6px; background: var(--color-surface); font-size: 13px; color: var(--color-muted);
-    .doc-help__line { display: flex; align-items: center; gap: 8px; color: var(--color-ink); }
-    .doc-help__mark { width: 34px; border-top: 2px dashed var(--color-muted); }
-    .doc-help__mark--order { border-top-color: var(--color-brass); }
+.doc-help { position: absolute; z-index: 10; right: 16px; bottom: 16px; padding: 8px 14px; border: 1px solid var(--color-line); border-radius: 6px; background: var(--color-surface); font-size: 13px; color: var(--color-muted); }
+.doc-legend { position: absolute; z-index: 10; top: 16px; right: 16px; width: 300px; padding: 14px; border: 1px solid var(--color-line); border-radius: 6px; background: var(--color-surface); cursor: default;
+    .doc-legend__title { padding: 4px 8px; cursor: pointer; font-size: 15px; font-weight: 700; }
+    .doc-legend__item { display: flex; gap: 12px; width: 100%; padding: 8px; border-radius: 6px; font-size: 13px; line-height: 1.45; }
+    button.doc-legend__item:hover, .doc-legend__item.is-selected { background: var(--color-soft); }
+    .doc-legend__name { font-size: 14px; font-weight: 700; }
+    .doc-legend__line { flex: none; width: 40px; height: 0; margin-top: 9px; border-top: 3px dashed var(--color-muted); }
+    .doc-legend__line--order { border-top-color: var(--color-brass); }
+    .doc-legend__line--hot { border-top-style: solid; border-top-color: var(--color-action); }
+    &:not([open]) { width: auto; padding: 8px 10px; }
+    &[hidden] { display: none; }
 }
 @media (min-width: 901px) { .doc-bar .doc-bar__select { display: none; } }
-@media (max-width: 900px) { .doc-help, .doc-side { display: none; } }
+@media (max-width: 900px) { .doc-help, .doc-side, .doc-legend { display: none; } }
 .doc-intro { display: flex; gap: 60px; width: 2200px; margin-bottom: 140px; padding: 48px; border-radius: 6px; background: var(--color-surface);
     .doc-intro__main { flex: 1; }
     .doc-intro__side { flex: 1; }
@@ -51,6 +58,7 @@
     &.doc-arrow--hot { fill: var(--color-action); }
 }
 .is-plain .doc-edges { display: none; }
+.is-kind-move .doc-edge--order, .is-kind-order .doc-edge--move { opacity: 0.08; }
 .doc-no { flex: none; min-width: 64px; font-weight: 700; color: var(--color-primary); font-variant-numeric: tabular-nums; }
 .doc-group { margin-bottom: 120px;
     .doc-group__title { font-size: 72px; font-weight: 700; line-height: 1.2; }

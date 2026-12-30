@@ -105,6 +105,15 @@
         $$('.doc-side__item').forEach(b => b.classList.toggle('is-hot', b.dataset.go === id));
     };
 
+    /* 선 색상 안내: 마우스를 올리면 그 선만, 누르면 고정 */
+    let kept = '';
+    const only = kind => ['move', 'order'].forEach(k => svg.classList.toggle('is-kind-' + k, k === kind));
+    $$('#legend [data-kind]').forEach(b => {
+        b.onmouseenter = () => only(b.dataset.kind); b.onmouseleave = () => only(kept);
+        b.onclick = () => { kept = kept === b.dataset.kind ? '' : b.dataset.kind; only(kept); $$('#legend [data-kind]').forEach(o => { o.classList.toggle('is-selected', o.dataset.kind === kept); o.setAttribute('aria-pressed', o.dataset.kind === kept); }); };
+    });
+    $('#legend').addEventListener('pointerdown', e => e.stopPropagation());
+
     /* ───── 왼쪽 화면 목록 ───── */
     const count = id => new Set(edges.filter(e => e.from === id).map(e => e.to)).size;
     $('#side').innerHTML = SPEC.groups.map(g => `<h2 class="doc-side__title">${g.name}</h2>${SPEC.screens.filter(s => s.group === g.id).map(s => `<button type="button" class="doc-side__item" data-go="${s.id}"><span class="doc-no">${s.id}</span><span class="doc-side__name">${esc(s.name)}</span><span class="doc-side__count" title="이어지는 화면 수">${count(s.id) || ''}</span></button>`).join('')}`).join('');
@@ -204,7 +213,7 @@
     $$('[data-os-set]').forEach(b => { b.onclick = () => setOs(b.dataset.osSet); });
     $$('[data-theme-set]').forEach(b => { b.onclick = () => setTheme(b.dataset.themeSet); });
     $('#hand').onclick = () => { hand = !hand; pressed('#hand', () => hand); };
-    $('#lines').onclick = () => { const on = !world.classList.toggle('is-plain'); pressed('#lines', () => on); };
+    $('#lines').onclick = () => { const on = !world.classList.toggle('is-plain'); $('#legend').hidden = !on; pressed('#lines', () => on); };
     $('#all').onclick = all; $('#zoom').onclick = () => zoomAt(1, ...middle());
     $('#pick').onchange = e => e.target.value ? focus(e.target.value) : all();
     addEventListener('keydown', e => {
